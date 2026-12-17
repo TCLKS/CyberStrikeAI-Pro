@@ -1,14 +1,11 @@
 Compared with CyberStrikeAI-Pro 07effdc5edc404a60449f293998a1ba8b5bcc2f2.
 Original UI restored from 8d23091db90443b434bdfef4915de668c4a357d2.
-No backend rollback. See ORIGINAL_UI_RESTORE.md.
+No backend rollback.
 
 M .github/workflows/context-memory.yml
 M .github/workflows/process-isolation.yml
 M .github/workflows/self-update.yml
-M LONGRUN_README.md
-A ORIGINAL_UI_RESTORE.md
 M README.md
-M README_CN.md
 M internal/app/app.go
 M internal/app/frontend_routes_test.go
 A internal/app/template_render_test.go

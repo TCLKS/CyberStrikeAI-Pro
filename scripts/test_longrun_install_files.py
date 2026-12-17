@@ -18,7 +18,7 @@ class InstallFilesTest(unittest.TestCase):
         self.source, self.target, self.backup, self.stage = [self.root / name for name in ("source", "target", "backup", "stage")]
         for directory in (self.source, self.target, self.backup, self.stage):
             directory.mkdir()
-        extras = ["go.mod", "go.sum", "config.example.yaml", "runtime/pi/package.json", "runtime/pi/package-lock.json", "runtime/pi/tsconfig.json", "agents/orchestrator-plan-execute.md", "LONGRUN_README.md", "scripts/verify-longrun.sh", "scripts/install-longrun.sh", "scripts/longrun-install-files.py", "scripts/test_longrun_install_files.py", "scripts/test-longrun-http.py"]
+        extras = ["go.mod", "go.sum", "config.example.yaml", "runtime/pi/package.json", "runtime/pi/package-lock.json", "runtime/pi/tsconfig.json", "agents/orchestrator-plan-execute.md", "scripts/verify-longrun.sh", "scripts/install-longrun.sh", "scripts/longrun-install-files.py", "scripts/test_longrun_install_files.py", "scripts/test-longrun-http.py"]
         for name in extras + ["internal/existing.go", "internal/new.go", "web/static/app/index.html", "runtime/pi/.builds/fixture/.ready", "runtime/pi/.builds/fixture/dist/worker.js", "runtime/pi/.builds/fixture/node_modules/dependency/index.js"]:
             self.write(self.source / name, "new:" + name)
         self.write(self.source / ".longrun-build/cyberstrike-ai", "new program")

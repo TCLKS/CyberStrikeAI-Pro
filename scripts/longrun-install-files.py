@@ -24,7 +24,7 @@ def install(mode, source, target, backup, stage):
                 if path.is_file() and not any(part in skip for part in path.relative_to(source).parts):
                     mapping[str(path.relative_to(source))] = str(path)
         extras = (["internal/app/app.go", "internal/app/frontend_routes_test.go", "internal/app/template_render_test.go", "web/static/favicon.ico", "web/static/logo.png", "web/static/site.webmanifest"] if ui_only else
-                  ["go.mod", "go.sum", "config.example.yaml", "runtime/pi/package.json", "runtime/pi/package-lock.json", "runtime/pi/tsconfig.json", "agents/orchestrator-plan-execute.md", "LONGRUN_README.md", "scripts/verify-longrun.sh", "scripts/install-longrun.sh", "scripts/longrun-install-files.py", "scripts/test_longrun_install_files.py", "scripts/test-longrun-http.py"])
+                  ["go.mod", "go.sum", "config.example.yaml", "runtime/pi/package.json", "runtime/pi/package-lock.json", "runtime/pi/tsconfig.json", "agents/orchestrator-plan-execute.md", "scripts/verify-longrun.sh", "scripts/install-longrun.sh", "scripts/longrun-install-files.py", "scripts/test_longrun_install_files.py", "scripts/test-longrun-http.py"])
         for name in extras:
             mapping[name] = str(source / name)
         if not ui_only:

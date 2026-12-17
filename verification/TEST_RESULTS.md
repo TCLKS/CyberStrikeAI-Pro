@@ -1,4 +1,4 @@
-> 此文件记录上一版后端验证；当前默认 UI 已恢复为原版模板，最新 UI 验证见 `original-ui-*` 和根目录 `ORIGINAL_UI_RESTORE.md`。旧 React 前端记录不代表当前默认页面。
+> 此文件记录上一版后端验证。当前页面的验证结果见本目录的 [DOM 测试记录](original-ui-dom.txt) 和 [HTTP 检查结果](original-ui-http.json)。
 
 # 持续运行版验证记录
 

@@ -1,104 +1,99 @@
-> 本定制版保留原版界面，仅增加持续运行开关。升级或修复界面请先阅读 [ORIGINAL_UI_RESTORE.md](ORIGINAL_UI_RESTORE.md)。
-
 <div align="center">
-  <img src="images/logo.png" alt="CyberStrikeAI Logo" width="200" >
+  <img src="images/logo.png" alt="CyberStrikeAI-Pro 标志" width="200">
 </div>
 
-# CyberStrikeAI
+# CyberStrikeAI-Pro
 
+CyberStrikeAI-Pro 是面向授权安全评估的开源平台。团队可以在同一工作区规划任务、审批操作、留存证据并复盘结果。对于耗时较长的任务，可以在对话中开启**持续运行**，分段处理并保留已有进度。
 
-[中文](README_CN.md) | [English](README.md)
+项目基于 Go 构建，集成 Pi 智能体、MCP 工具、检索增强生成（RAG）知识库、可视化工作流和攻击链分析。
 
-**The system of action for AI-native cybersecurity—where intent becomes governed execution, evidence becomes operational memory, and every operation improves the next.**
-
-CyberStrikeAI connects planning, execution, human oversight, evidence, and replay in one auditable workspace. Built in Go, it combines Pi-powered agents, MCP-native tools, RAG knowledge, visual workflows, and attack-chain modeling and analysis for authorized security operations.
-
-**Start here:** [Quick start](#quick-start-one-command-deployment) · [Documentation](docs/en-US/README.md) · [Security hardening](docs/en-US/security-hardening.md)
+[快速上手](#快速上手) · [持续运行](#持续运行) · [版本升级与兼容性](#版本升级与兼容性) · [中文文档](docs/zh-CN/README.md) · [安全加固](docs/zh-CN/security-hardening.md)
 
 > [!IMPORTANT]
-> Use CyberStrikeAI only on systems you own or are explicitly authorized to test. For shared or production environments, review the [security model](docs/en-US/security-model.md) and [hardening guide](docs/en-US/security-hardening.md) before enabling high-risk tools, WebShell, or C2 capabilities.
+> 仅可对自有系统或已获得明确授权的目标使用 CyberStrikeAI-Pro。在共享或生产环境启用高风险工具、WebShell 或 C2 前，请先阅读[安全模型](docs/zh-CN/security-model.md)和[安全加固指南](docs/zh-CN/security-hardening.md)。
 
-## Interface & Integration Preview
+## 界面与集成预览
 
 <div align="center">
 
-### System Dashboard Overview
+### 系统仪表盘概览
 
 <table>
 <tr>
 <td width="50%" align="center">
-<strong>Light Mode</strong><br/>
-<img src="./images/dashboard.png" alt="System Dashboard (Light)" width="100%">
+<strong>浅色模式</strong><br/>
+<img src="./images/dashboard.png" alt="系统仪表盘（浅色）" width="100%">
 </td>
 <td width="50%" align="center">
-<strong>Dark Mode</strong><br/>
-<img src="./images/dark.png" alt="System Dashboard (Dark)" width="100%">
+<strong>深色模式</strong><br/>
+<img src="./images/dark.png" alt="系统仪表盘（深色）" width="100%">
 </td>
 </tr>
 </table>
 
-*The dashboard provides a comprehensive overview of system runtime status, security vulnerabilities, tool usage, and knowledge base, helping users quickly understand the platform's core features and current state.*
+*仪表盘提供系统运行状态、安全漏洞、工具使用情况和知识库的全面概览，帮助用户快速了解平台核心功能和当前状态。*
 
 <details>
-<summary><strong>More interface screenshots</strong></summary>
+<summary><strong>查看更多界面截图</strong></summary>
 
-### Core Features Overview
+### 核心功能概览
 
 <table>
 <tr>
 <td width="33.33%" align="center">
-<strong>Web Console</strong><br/>
-<img src="./images/web-console.png" alt="Web Console" width="100%">
+<strong>Web 控制台</strong><br/>
+<img src="./images/web-console.png" alt="Web 控制台" width="100%">
 </td>
 <td width="33.33%" align="center">
-<strong>Task Management</strong><br/>
-<img src="./images/task-management.png" alt="Task Management" width="100%">
+<strong>任务管理</strong><br/>
+<img src="./images/task-management.png" alt="任务管理" width="100%">
 </td>
 <td width="33.33%" align="center">
-<strong>Vulnerability Management</strong><br/>
-<img src="./images/vulnerability-management.png" alt="Vulnerability Management" width="100%">
-</td>
-</tr>
-<tr>
-<td width="33.33%" align="center">
-<strong>WebShell Management</strong><br/>
-<img src="./images/webshell-management.png" alt="WebShell Management" width="100%">
-</td>
-<td width="33.33%" align="center">
-<strong>MCP Management</strong><br/>
-<img src="./images/mcp-management.png" alt="MCP management" width="100%">
-</td>
-<td width="33.33%" align="center">
-<strong>Knowledge Base</strong><br/>
-<img src="./images/knowledge-base.png" alt="Knowledge Base" width="100%">
+<strong>漏洞管理</strong><br/>
+<img src="./images/vulnerability-management.png" alt="漏洞管理" width="100%">
 </td>
 </tr>
 <tr>
 <td width="33.33%" align="center">
-<strong>Skills Management</strong><br/>
-<img src="./images/skills.png" alt="Skills Management" width="100%">
+<strong>WebShell 管理</strong><br/>
+<img src="./images/webshell-management.png" alt="WebShell 管理" width="100%">
 </td>
 <td width="33.33%" align="center">
-<strong>Agent Management</strong><br/>
-<img src="./images/agent-management.png" alt="Agent Management" width="100%">
+<strong>MCP 管理</strong><br/>
+<img src="./images/mcp-management.png" alt="MCP 管理" width="100%">
 </td>
 <td width="33.33%" align="center">
-<strong>Role Management</strong><br/>
-<img src="./images/role-management.png" alt="Role Management" width="100%">
+<strong>知识库</strong><br/>
+<img src="./images/knowledge-base.png" alt="知识库" width="100%">
 </td>
 </tr>
 <tr>
 <td width="33.33%" align="center">
-<strong>System Settings</strong><br/>
-<img src="./images/settings.png" alt="System settings" width="100%">
+<strong>技能管理</strong><br/>
+<img src="./images/skills.png" alt="技能管理" width="100%">
 </td>
 <td width="33.33%" align="center">
-<strong>MCP stdio Mode</strong><br/>
-<img src="./images/mcp-stdio2.png" alt="MCP stdio mode" width="100%">
+<strong>智能体管理</strong><br/>
+<img src="./images/agent-management.png" alt="智能体管理" width="100%">
 </td>
 <td width="33.33%" align="center">
-<strong>Burp Suite Plugin</strong><br/>
-<img src="./images/plugins.png" alt="Burp Suite plugin" width="100%">
+<strong>角色管理</strong><br/>
+<img src="./images/role-management.png" alt="角色管理" width="100%">
+</td>
+</tr>
+<tr>
+<td width="33.33%" align="center">
+<strong>系统设置</strong><br/>
+<img src="./images/settings.png" alt="系统设置" width="100%">
+</td>
+<td width="33.33%" align="center">
+<strong>MCP stdio 模式</strong><br/>
+<img src="./images/mcp-stdio2.png" alt="MCP stdio 模式" width="100%">
+</td>
+<td width="33.33%" align="center">
+<strong>Burp Suite 插件</strong><br/>
+<img src="./images/plugins.png" alt="Burp Suite 插件" width="100%">
 </td>
 </tr>
 </table>
@@ -107,212 +102,257 @@ CyberStrikeAI connects planning, execution, human oversight, evidence, and repla
 
 </div>
 
-## Highlights
+## 特性速览
 
-### Agents and orchestration
+### 智能体与编排
 
-- 🤖 **Agentic execution** translates natural-language intent into governed, auditable security actions.
-- 🧩 **Pi orchestration** supports single-agent execution plus Deep, Plan-Execute, and Supervisor multi-agent modes.
-- 🔀 **Graph workflows** combine Agents, tools, conditions, approvals, and outputs into reusable flows.
-- 🎭 **Role-based testing** provides focused prompts and tool policies for common security scenarios.
+- 🤖 **智能体执行层**：将自然语言意图转化为受控、可审计的安全行动。
+- 🧩 **Pi 编排**：支持单智能体及 Deep、Plan-Execute、Supervisor 多智能体模式。
+- 🔀 **工作流**：通过智能体、工具、条件、审批和输出节点构建可复用流程。
+- 🎭 **角色化测试**：为常见安全场景提供聚焦的提示词和工具策略。
 
-### Tools and knowledge
+### 工具与知识扩展
 
-- 🧰 **Security tools** include 100+ curated YAML recipes with custom extensions and role-scoped access.
-- 🔌 **MCP integration** supports HTTP, stdio, SSE, external federation, and dynamic tool discovery.
-- ⏱️ **Resilient tool execution** runs blocking MCP/tool calls in workers with bounded agent waits, resumable `execution_id` polling, cancellation, per-server circuit breakers, concurrency limits, and unified output caps.
-- 🎯 **Agent Skills** follow the standard Skill layout and support progressive, on-demand loading.
-- 📚 **Knowledge base** combines query rewriting, vector retrieval, reranking, and result post-processing.
-- 🖼️ **Vision analysis** uses a separate vision model for screenshots, captchas, and UI while retaining text summaries only.
+- 🧰 **安全工具**：提供 100+ 精选 YAML 工具配方，支持自定义扩展和按角色控制。
+- 🔌 **MCP 集成**：支持 HTTP、stdio、SSE、外部 MCP 联邦和动态工具发现。
+- ⏱️ **弹性工具执行**：阻塞型 MCP/工具调用交给后台进程执行，智能体只在限定时间内等待；支持通过 `execution_id` 分次等待、主动取消、按服务器熔断、限制并发和控制输出大小。
+- 🎯 **智能体技能**：遵循标准 Skill 目录结构，支持渐进式按需加载。
+- 📚 **知识库**：组合查询改写、向量检索、精排和结果后处理能力。
+- 🖼️ **视觉分析**：使用独立视觉模型分析截图、验证码和 UI，对话中仅保留文字摘要。
 
-### Governance and audit
+### 安全治理与审计
 
-- 🧑‍⚖️ **Human in the loop** provides approval modes, tool allowlists, audit-agent review, and traceable decisions.
-- 🛡️ **Call blocking** under Security adds configurable regex checks before MCP execution, reminder templates, and dry runs, with government-domain protection enabled by default. See [Tool call blocking](docs/en-US/tool-call-guard.md).
-- 🔐 **Platform RBAC** supports multiple users, system and custom roles, scoped permissions, ownership, and explicit assignments.
-- 🔒 **Security and audit** provide authenticated access, audit logs, SQLite persistence, and operational evidence retention.
-- 📄 **Result governance** stores the same capped tool result seen by the agent, protects resume paths from oversized historical output, and adds UI safeguards for large detail views. See [Tool Execution Governance](docs/en-US/tool-execution-governance.md).
+- 🧑‍⚖️ **人机协同**：支持审批模式、工具白名单、审计智能体复核和决策追踪。
+- 🛡️ **调用拦截**：「安全防护」下配置 MCP 执行前正则拦截、提醒模板和试匹配，默认启用政府域名保护。详见[调用拦截](docs/zh-CN/tool-call-guard.md)。
+- 🔐 **平台 RBAC**：支持多用户、系统及自定义角色、权限范围、资源归属和显式授权。
+- 🔒 **安全与审计**：提供登录保护、审计日志、SQLite 持久化和行动证据留存。
+- 📄 **结果治理**：数据库保存智能体实际收到的工具结果。恢复会话和展示详情时，系统会限制超长历史输出。详见[工具执行治理](docs/zh-CN/tool-execution-governance.md)。
 
-### Security operations
+### 安全运营管理
 
-- 📁 **Conversation management** provides pinning, renaming, and batch organization.
-- 📂 **Projects and attack chains** connect cross-session facts, risk scoring, graph views, and step-by-step replay.
-- 🗂️ **Asset management** normalizes and deduplicates domains, IP addresses, ports, and services; supports XLSX/CSV import and export, advanced filters and saved views, ownership and business metadata, cross-page bulk maintenance, and duplicate merging; and tracks scan coverage, linked vulnerabilities, and risk state. See the [Asset Management guide](docs/en-US/asset-management.md).
-- 🛡️ **Vulnerability management** provides severity classification, lifecycle tracking, filtering, and statistics.
-- 📋 **Batch tasks** provide queued execution, editing, status tracking, and retained results.
-- 📱 **Chatbots** connect Personal WeChat, WeCom, DingTalk, Lark, Telegram, Slack, Discord, and QQ Bot.
+- 📁 **对话管理**：支持分组、置顶、重命名和批量管理。
+- 📂 **项目与攻击链**：关联跨会话事实、风险评分、图谱视图和步骤回放。
+- 🗂️ **资产管理**：统一归档和去重域名、IP、端口与服务，支持 XLSX/CSV 导入导出、高级筛选与保存视图、责任和业务属性、跨页批量维护、重复资产合并，并跟踪扫描覆盖、关联漏洞和风险状态。详见[资产管理指南](docs/zh-CN/asset-management.md)。
+- 🛡️ **漏洞管理**：支持严重程度分级、状态流转、过滤和统计看板。
+- 📋 **批量任务**：支持任务队列、编辑、状态跟踪和结果留存。
+- 📱 **机器人接入**：支持个人微信、企业微信、钉钉、飞书、Telegram、Slack、Discord 和 QQ。
 
-### Authorized security operations
+### 授权安全操作
 
-- 🐚 **WebShell management** provides connection management, a virtual terminal, file operations, and AI-assisted workflows.
-- 📡 **Built-in C2** provides listeners, encrypted beacons, sessions, task queues, payload helpers, and live events.
+- 🐚 **WebShell 管理**：提供连接管理、虚拟终端、文件操作和 AI 辅助工作流。
+- 📡 **内置 C2**：提供监听器、加密 Beacon、会话、任务队列、Payload 辅助和实时事件。
 
-> WebShell, C2, and other high-risk capabilities are for systems you own or are explicitly authorized to test. See the [security model](docs/en-US/security-model.md) and [hardening guide](docs/en-US/security-hardening.md).
+> WebShell、C2 及其他高风险能力仅限自有系统或已获得明确授权的测试环境。使用前请阅读[安全模型](docs/zh-CN/security-model.md)和[安全加固指南](docs/zh-CN/security-hardening.md)。
 
-## Plugins
+## 插件
 
-CyberStrikeAI includes optional integrations under `plugins/`.
+可选集成在 `plugins/` 目录下。
 
-- **Burp Suite extension**: `plugins/burp-suite/cyberstrikeai-burp-extension/`  
-  Build output: `plugins/burp-suite/cyberstrikeai-burp-extension/dist/cyberstrikeai-burp-extension.jar`  
-  Docs: `plugins/burp-suite/cyberstrikeai-burp-extension/README.md`
-- **Browser extension (Chrome / Edge)**: `plugins/browser-extension/cyberstrikeai-browser-extension/`  
-  Capture Network traffic in DevTools and send it to CyberStrikeAI for AI-assisted security testing—aligned with the Burp plugin.  
-  Install: `chrome://extensions/` → Load unpacked → F12 → **CyberStrikeAI** tab  
-  Package output: `plugins/browser-extension/cyberstrikeai-browser-extension/dist/cyberstrikeai-browser-extension.zip`  
-  Docs: `plugins/browser-extension/cyberstrikeai-browser-extension/README.md` / `README.zh-CN.md`
+- **Burp Suite 插件**：`plugins/burp-suite/cyberstrikeai-burp-extension/`<br>
+  构建产物：`plugins/burp-suite/cyberstrikeai-burp-extension/dist/cyberstrikeai-burp-extension.jar`<br>
+  [查看中文说明](plugins/burp-suite/cyberstrikeai-burp-extension/README.zh-CN.md)
+- **浏览器扩展（Chrome / Edge）**：`plugins/browser-extension/cyberstrikeai-browser-extension/`<br>
+  在开发者工具的“网络”面板捕获流量并发送到 CyberStrikeAI-Pro 进行 AI 辅助安全测试，能力与 Burp 插件对齐。<br>
+  安装：`chrome://extensions/` → 加载已解压 → F12 → **CyberStrikeAI** 标签页<br>
+  打包产物：`plugins/browser-extension/cyberstrikeai-browser-extension/dist/cyberstrikeai-browser-extension.zip`<br>
+  [查看中文说明](plugins/browser-extension/cyberstrikeai-browser-extension/README.zh-CN.md)
 
-## Tool Overview
+## 工具概览
 
-CyberStrikeAI ships with 100+ curated tools covering the whole kill chain:
+系统预置 100+ 渗透/攻防工具，覆盖完整攻击链：
 
 <details>
-<summary><strong>View the complete tool categories</strong></summary>
+<summary><strong>查看完整工具分类</strong></summary>
 
-- **Network Scanners** – nmap, masscan, rustscan, arp-scan, nbtscan
-- **Web & App Scanners** – sqlmap, nikto, dirb, gobuster, feroxbuster, ffuf, httpx
-- **Vulnerability Scanners** – nuclei, wpscan, wafw00f, dalfox, xsser
-- **Subdomain Enumeration** – subfinder, amass, findomain, dnsenum, fierce
-- **Network Space Search Engines** – fofa_search, zoomeye_search, quake_search, shodan_search
-- **API Security** – graphql-scanner, arjun, api-fuzzer, api-schema-analyzer
-- **Container Security** – trivy, clair, docker-bench-security, kube-bench, kube-hunter
-- **Cloud Security** – prowler, scout-suite, cloudmapper, pacu, terrascan, checkov
-- **Binary Analysis** – gdb, radare2, ghidra, objdump, strings, binwalk
-- **Exploitation** – metasploit, msfvenom, pwntools, ropper, ropgadget
-- **Password Cracking** – hashcat, john, hashpump
-- **Forensics** – volatility, volatility3, foremost, steghide, exiftool
-- **Post-Exploitation** – linpeas, winpeas, mimikatz, bloodhound, impacket, responder
-- **CTF Utilities** – stegsolve, zsteg, hash-identifier, fcrackzip, pdfcrack, cyberchef
-- **System Helpers** – exec, create-file, delete-file, list-files, modify-file
+- **网络扫描**：nmap、masscan、rustscan、arp-scan、nbtscan
+- **Web 应用扫描**：sqlmap、nikto、dirb、gobuster、feroxbuster、ffuf、httpx
+- **漏洞扫描**：nuclei、wpscan、wafw00f、dalfox、xsser
+- **子域名枚举**：subfinder、amass、findomain、dnsenum、fierce
+- **网络空间搜索引擎**：fofa_search、zoomeye_search、quake_search、shodan_search
+- **API 安全**：graphql-scanner、arjun、api-fuzzer、api-schema-analyzer
+- **容器安全**：trivy、clair、docker-bench-security、kube-bench、kube-hunter
+- **云安全**：prowler、scout-suite、cloudmapper、pacu、terrascan、checkov
+- **二进制分析**：gdb、radare2、ghidra、objdump、strings、binwalk
+- **漏洞利用**：metasploit、msfvenom、pwntools、ropper、ropgadget
+- **密码破解**：hashcat、john、hashpump
+- **取证分析**：volatility、volatility3、foremost、steghide、exiftool
+- **后渗透**：linpeas、winpeas、mimikatz、bloodhound、impacket、responder
+- **CTF 实用工具**：stegsolve、zsteg、hash-identifier、fcrackzip、pdfcrack、cyberchef
+- **系统辅助**：exec、create-file、delete-file、list-files、modify-file
 
 </details>
 
-See [tools/README_EN.md](tools/README_EN.md) for tool definitions, customization, and usage notes.
+工具定义、自定义方式与使用说明见[工具文档](tools/README.md)。
 
-## Basic Usage
+## 基础使用
 
-### Quick Start (One-Command Deployment)
+### 快速上手
 
-**Prerequisites:**
-- Go 1.25+ ([Install](https://go.dev/dl/); required by `go.mod`)
-- Python 3.10+ ([Install](https://www.python.org/downloads/))
+**环境要求**
 
-**One-Command Deployment:**
+- Go 1.25+（[下载安装](https://go.dev/dl/)，以 `go.mod` 为准）
+- Python 3.10+（[下载安装](https://www.python.org/downloads/)）
+- Node.js 22.19+ 和 npm（见 [Pi 运行时要求](runtime/pi/package.json)）
+
+**获取并启动项目**
+
 ```bash
-git clone https://github.com/Ed1s0nZ/CyberStrikeAI.git
-cd CyberStrikeAI
+git clone https://github.com/TCLKS/CyberStrikeAI-Pro.git
+cd CyberStrikeAI-Pro
 chmod +x run.sh && ./run.sh
 ```
 
-The `run.sh` script will automatically:
-- ✅ Check and validate Go & Python environments
-- ✅ Create Python virtual environment
-- ✅ Install Python dependencies
-- ✅ Download Go dependencies
-- ✅ Build the project
-- ✅ Start the server
+脚本会检查 Go 和 Python 环境，创建 Python 虚拟环境，安装依赖，构建项目并启动服务。
 
-**Verify the startup:**
+**首次登录**
 
-1. Confirm the terminal displays `● ONLINE` followed by the actual Web UI URL.
-2. Open that URL; the default HTTPS mode uses a local self-signed certificate, so accept the browser warning once.
-3. On a new installation, store the one-time `admin` password shown under `ADMIN SETUP REQUIRED`, sign in, and change it immediately.
+1. 终端显示 `● ONLINE` 后，打开其下方的实际地址。默认地址为 `https://127.0.0.1:8080/` 或 `https://localhost:8080/`，端口由 `config.yaml` 中的 `server.port` 指定。
+2. 默认 HTTPS 使用本地自签名证书。首次访问请先核实证书和服务地址。妥善保存终端在 `ADMIN SETUP REQUIRED` 下仅显示一次的 `admin` 初始密码，登录后立即修改。其他账号可在“平台权限 → 用户管理”中创建。
 
-**Networking defaults:** `run.sh` starts the server with **`--https`** and the repo **`config.yaml`** (local self-signed TLS; better for many concurrent streams). Use **`./run.sh --http`** for plain HTTP. In production, set **`server.tls_cert_path`** / **`server.tls_key_path`** in **`config.yaml`** (see comments there). For manual runs, add **`--https`** or **`CYBERSTRIKE_HTTPS=1`**; if **`-config`** is wrong, the binary prints a short usage hint on stderr.
+**网络设置**
 
-**First-Time Configuration:**
-1. **Configure AI channels** (required before first use)
-   - After launch, open **`https://127.0.0.1:8080/`** (or **`https://localhost:8080/`**; replace **8080** with `server.port` in `config.yaml`) and accept the self-signed certificate warning once. If you used `./run.sh --http`, use **`http://`** instead.
-   - Go to `System Settings` → `Basic Settings` → `AI Channel Configuration`, add or edit a channel, then fill in provider, Base URL, API key, model, and token limits. Click **Save changes**. The left channel list supports setting a default, copy, delete, and bulk probe.
+`run.sh` 默认使用项目根目录的 `config.yaml`，并以 `--https` 启动。生产环境请在 `server.tls_cert_path` 和 `server.tls_key_path` 中配置正式证书。手动启动时可使用 `--https` 或环境变量 `CYBERSTRIKE_HTTPS=1`。如需在本地使用明文 HTTP，可执行 `./run.sh --http`，并以 `http://` 访问。
+
+**首次配置**
+
+1. **配置 AI 通道**（首次使用前必填）
+   - 进入 `系统设置` → `基本设置` → `AI 通道配置`，新增或编辑通道，填写 API 提供商、服务地址、API 密钥、模型和令牌上限，点击 **保存更改**。左侧通道列表支持设为默认、复制、删除和批量探活。
      ```yaml
      ai:
        default_channel: openai-main
        channels:
          openai-main:
-           name: OpenAI Main
+           name: OpenAI 主通道
            provider: openai_compatible
            api_key: "${OPENAI_API_KEY}"
-           base_url: "https://api.openai.com/v1"  # or https://api.deepseek.com/v1
-           model: "gpt-4o"  # or deepseek-chat, qwen3-max, etc.
+           base_url: "https://api.openai.com/v1"  # 或 https://api.deepseek.com/v1
+           model: "gpt-4o"  # 或 deepseek-chat, qwen3-max 等
            max_total_tokens: 120000
            max_completion_tokens: 16384
      ```
-   - Or edit `config.yaml` directly before launching. `ai.default_channel` is used for new conversations and tasks that do not explicitly select a channel; the chat page can also select any saved channel per session.
-2. **Login** - On first startup the console prints an auto-generated initial `admin` password; create accounts from **Platform permissions → User management**
-3. **Install security tools (optional)** - Install tools from `tools/` as needed; missing tools are skipped or substituted at runtime. Common examples:
+   - 或启动前直接编辑 `config.yaml` 文件。`ai.default_channel` 会作为新对话和未显式选择通道任务的默认模型；对话页也可以在会话设置里选择某个已保存通道。
+2. **安装安全工具（可选）**　按需安装 `tools/` 目录中的工具；未安装的工具在执行时会自动跳过或改用替代方案。常用示例：
 
-   **macOS (Homebrew):**
+   **macOS（Homebrew）：**
    ```bash
    brew install nmap masscan sqlmap nikto gobuster ffuf hydra hashcat nuclei subfinder
    ```
 
-   **Linux (Kali / Debian / Ubuntu):**
+   **Linux（Kali / Debian / Ubuntu）：**
    ```bash
    sudo apt update
    sudo apt install -y nmap masscan sqlmap nikto gobuster hydra hashcat john binwalk
-   # On some distros, install ffuf/nuclei/subfinder via go install or upstream docs
+   # 部分发行版需自行安装：ffuf、nuclei、subfinder 等可用 go install 或见各工具官网
    ```
 
-   See the `tools/` directory for the full list; refer to each tool's official docs for install details.
+   完整工具列表见 `tools/` 目录；各工具安装方式以官方文档为准。
 
-**Alternative Launch Methods:**
+**其他启动方式**
+
+如果 `-config` 参数有误，请按终端中的提示修正路径。
+
 ```bash
-# Direct Go run (set up env yourself); add --https to match run.sh defaults
+# 直接运行（需自行配环境）；与 run.sh 默认一致可加 --https
 go run ./cmd/server --https
 
-# Manual build
+# 手动编译
 go build -o cyberstrike-ai ./cmd/server
 ./cyberstrike-ai --https
 ```
 
-If server logs show `client sent an HTTP request to an HTTPS server`, a client is still using **`http://`** on a TLS-only port—switch the URL to **`https://`**.
+若日志出现 `client sent an HTTP request to an HTTPS server`，说明仍有客户端用 **`http://`** 访问只提供 HTTPS 的端口，请改为 **`https://`**。
 
-**Note:** The Python virtual environment (`venv/`) is automatically created and managed by `run.sh`. Tools that require Python (like `api-fuzzer`, `http-framework-test`, etc.) will automatically use this environment.
+**说明：** Python 虚拟环境（`venv/`）由 `run.sh` 自动创建和管理。需要 Python 的工具（如 `api-fuzzer`、`http-framework-test` 等）会自动使用该环境。
 
-### Upgrade and Compatibility
+### 持续运行
 
-**Prefer the platform's own one-click update** (console System settings -> One-click update, or
-`./cyberstrike-ai -update` / `-check-update` / `-update-rollback`): it pulls the newest commit of the
-**update source repository**'s default branch (the official repository by default; one setting points
-it at your own fork or a mirror), fast-forwards, rebuilds and swaps the binary atomically, keeps your
-`roles/skills/tools/agents/data/config.yaml` untouched (the result names every file it kept; only
-`config.yaml`'s `version` field is synced to the new code, so the header badge matches it), and
-refuses - rather than overwrites - when source is modified locally or the local history has diverged.
-See the [deployment guide](docs/en-US/deployment.md).
+在对话输入框的工具栏打开**持续运行**，再发送任务。开关只对新发送的任务生效，运行中无法切换。浏览器会按会话保存设置，新对话会继承发送时的选择。升级后如未看到开关，可以按 `Ctrl+F5` 刷新页面。
 
-`upgrade.sh` still works: when this directory is a git work tree it is a thin shell over the command
-above; only a non-git (tarball) installation falls back to the old "download a GitHub Release and
-rsync it in" path, where the source repository comes from `--repo owner/name` or `GITHUB_REPO` and the
-built-in default applies only when neither is given (with a warning naming the repository).
+| 项目 | 普通模式 | 持续运行模式 |
+| --- | --- | --- |
+| 任务总时限 | 由 `agent.task_timeout_minutes` 决定，未配置或设为 `0` 时不限时 | 本轮忽略已配置的正数总时限 |
+| 计划尚未完成 | 最多自动补跑两次，随后交付已有结果并说明剩余事项 | 跨分段保留计划、轨迹和工具证据，继续处理未完成事项 |
+| 结果展示 | 保留已有正文，避免诊断信息覆盖结果 | 默认折叠过程记录，可随时展开。任务结束后展示最终结果 |
 
-The update source is one setting, a repository address in the `update` section of `config.yaml` or
-right on the console page - the official repository, your own fork, or somebody else's fork. An
-installation unpacked from a Release archive (no git) can be previewed and connected from the same
-page and updates in one click from then on.
+机器人和批量任务也使用上述总时限配置。旧配置中的 `600` 仍代表 600 分钟。持续运行不会取消单次请求或工具自身的超时，人工审批、手动停止和不可恢复的错误仍然有效。服务重启后，正在执行的进程不会自动恢复。长任务可能持续消耗模型额度，请留意进度，必要时点击**停止**。
 
-**CyberStrikeAI upgrade script:**
-1. (First time) enable the script: `chmod +x upgrade.sh`
-2. Upgrade with: `./upgrade.sh` (optional flags: `--check`, `--tag vX.Y.Z`, `--repo owner/name`, `--no-venv`, `--yes`). Local `tools/`, `roles/`, `skills/` and `agents/` are always preserved.
-3. The script will back up your `config.yaml` and `data/`, upgrade the code, update `config.yaml`'s `version`, then restart the server.
+<details>
+<summary>查看工作流、接口和验证范围</summary>
 
-Recommended one-liner:
-`chmod +x upgrade.sh && ./upgrade.sh --yes`
+后台工具可以跨分段运行，智能体会等待工具结束并核实结果。在角色绑定的工作流里，每个智能体节点独立维护计划，仅当前节点续跑，已完成的节点不会重复执行。工作流的分支条件、审批、工具超时和图结构约束保持不变。
 
-If something goes wrong: inside a git work tree just run `./cyberstrike-ai -update-rollback` (back to
-the commit and binary kept before that update); for a tarball installation restore from
-`.upgrade-backup/` (or manually copy `data/` and `config.yaml` back) and run `./run.sh` again.
+流式与非流式接口均支持在请求中传入 `"continuousRun": true`。主智能体通过 `finish_task` 或 `exit` 提交结果。未完成时，`unfinished_plan` 或 `agent run status is blocked` 等诊断信息不会替换已有正文。
 
-Requirements / tips (tarball path only):
-* You need `curl` or `wget` for downloading Release packages.
-* `rsync` is recommended/required for the safe code sync.
-* If GitHub API rate-limits you, set `export GITHUB_TOKEN="..."` before running `./upgrade.sh`.
+项目事实和已验证漏洞依然受权限控制。记录项目事实需要启用项目功能、绑定会话并具备相应权限。系统会检查 `upsert_project_fact` 与 `record_vulnerability` 的写入结果，未验证的推测不会自动入库。
 
-⚠️ **Before upgrading:** review the target release notes for configuration, database, and API changes. Backups are required even for patch upgrades; a version number alone is not a compatibility guarantee.
+[历史验证记录](verification/TEST_RESULTS.md)涵盖 Pi 运行时、四种运行模式、跨段保留计划与证据、取消、最终结果保存以及 HTTP/SSE 链路。测试使用本地模拟模型服务，未进行超过 10 小时的连续压力测试或真实模型供应商验证。
 
+</details>
 
-## Configuration
+### 版本升级与兼容性
 
-Use [`config.example.yaml`](config.example.yaml) as the authoritative configuration template and copy only the values required for your environment. At minimum, configure the server and one AI channel:
+升级前请阅读[本仓库的发布说明](https://github.com/TCLKS/CyberStrikeAI-Pro/releases)，核对配置、数据库和 API 变更，并备份 `config.yaml`、`data/` 和自定义文件。
+
+**通过 Git 克隆的安装**
+
+在“系统设置 → 一键更新”中将更新源设为本仓库，也可以在 `config.yaml` 中设置以下字段。留空会使用上游仓库，可能导致版本不匹配。
+
+```yaml
+update:
+  repo: "https://github.com/TCLKS/CyberStrikeAI-Pro.git"
+```
+
+先用 `./cyberstrike-ai -check-update` 核对更新源。确认后可在控制台更新，或运行 `./cyberstrike-ai -update`。更新程序会拉取默认分支、快进合并、重新编译并替换程序，保留本地角色、技能、工具、智能体、知识库、数据及配置，仅同步配置中的版本号。若本地源码已修改或提交历史分叉，更新会停止。需要回退时运行 `./cyberstrike-ai -update-rollback`。
+
+在 Git 工作区中，`upgrade.sh` 调用同一套更新逻辑，`--repo` 和 `--tag` 不生效。具体流程见[部署指南](docs/zh-CN/deployment.md)。
+
+**通过源码压缩包安装**
+
+没有 Git 记录的目录可以在“一键更新”中指定本仓库并选择“预览并接入”，也可以使用以下脚本从本仓库获取正式版。
+
+```bash
+chmod +x upgrade.sh
+./upgrade.sh --repo TCLKS/CyberStrikeAI-Pro --check
+./upgrade.sh --repo TCLKS/CyberStrikeAI-Pro
+```
+
+脚本优先读取 `--repo`，其次读取环境变量 `GITHUB_REPO`。可选参数包括 `--tag vX.Y.Z`、`--no-venv` 和 `--yes`。下载需要 `curl` 或 `wget`，同步文件需要 `rsync`。遇到 GitHub API 限流时可通过环境变量 `GITHUB_TOKEN` 提供凭证，请勿将令牌写入仓库。升级失败时可从 `.upgrade-backup/` 恢复配置和数据，再运行 `./run.sh`。
+
+<details>
+<summary>已有 Ubuntu / systemd 服务的升级与回滚</summary>
+
+以下示例假设已有安装目录为 `/root/CyberStrikeAI-Pro`，程序名为 `cyberstrike-ai`，服务名为 `cyberstrikeai.service`。如果现有服务使用其他目录或名称，请按实际值修改参数。先结束运行中的任务并备份数据，将新版本源码放在独立目录中，不要直接覆盖运行目录。
+
+除上面的环境要求外，还需要 C 编译器和可访问的 Go、npm 依赖源。进入**新版源码根目录**，以管理员身份执行以下命令。
+
+```bash
+bash scripts/install-longrun.sh /root/CyberStrikeAI-Pro cyberstrikeai.service
+```
+
+脚本会先核对服务目录、程序和配置路径，在独立目录完成测试与构建，然后备份被替换的文件并把 `agent.task_timeout_minutes` 迁移为 `0`。服务仅在替换文件时停止。启动检查失败时，脚本会尝试恢复文件并重启原服务。
+
+脚本保留数据、知识库、上传文件、报告、输出、角色、技能和自定义工具，并更新 `agents/orchestrator-plan-execute.md`。备份位于安装目录旁的 `CyberStrikeAI-Pro-longrun-backup.*`，只包含被替换的文件。升级后请检查服务状态，并确认对话能正常返回最终结果。
+
+```bash
+systemctl status cyberstrikeai.service --no-pager
+journalctl -u cyberstrikeai.service -n 80 --no-pager
+```
+
+手动回滚时，将下面的备份路径替换为升级脚本打印的实际路径。在新版源码根目录执行以下操作。回滚只恢复程序、源码和配置，数据库内容保持不变。
+
+```bash
+systemctl stop cyberstrikeai.service
+python3 scripts/longrun-install-files.py rollback "$PWD" /root/CyberStrikeAI-Pro /root/CyberStrikeAI-Pro-longrun-backup.实际后缀 /tmp
+systemctl start cyberstrikeai.service
+```
+
+自行编译或使用非标准部署时，可用 `bash scripts/verify-longrun.sh` 进行验证和构建。产物包括 `.longrun-build/cyberstrike-ai`、配置迁移工具和 `.longrun-build/worker-path.txt` 指向的 Pi 运行包。请按原部署方式同步更新服务程序、运行包和静态资源，避免混用新旧文件。
+
+</details>
+
+## 配置
+
+请以 [`config.example.yaml`](config.example.yaml) 作为权威配置模板，只复制当前环境需要的配置。最少需要配置服务监听地址和一个 AI 通道：
 
 ```yaml
 server:
@@ -328,104 +368,105 @@ ai:
       model: "your-model"
 ```
 
-`openai` is a backward-compatible runtime field; maintain new model settings in `ai.channels`. Do not commit real credentials. Review the [configuration reference](docs/en-US/configuration.md), [recommended profiles](docs/en-US/configuration-profiles.md), and [security hardening guide](docs/en-US/security-hardening.md) before exposing the service beyond localhost.
+`openai` 是兼容旧版本的运行时字段，新配置优先维护 `ai.channels`。不要提交真实凭证。将服务暴露到 localhost 之外前，请阅读[配置参考](docs/zh-CN/configuration.md)、[推荐配置画像](docs/zh-CN/configuration-profiles.md)和[安全加固指南](docs/zh-CN/security-hardening.md)。
 
-## Related documentation
+## 相关文档
 
-- **New users:** [Deployment](docs/en-US/deployment.md) → [Configuration](docs/en-US/configuration.md) → [Troubleshooting](docs/en-US/troubleshooting.md)
-- **Operators:** [Configuration profiles](docs/en-US/configuration-profiles.md) → [Security hardening](docs/en-US/security-hardening.md) → [Runbooks](docs/en-US/runbooks.md)
-- **Integrators:** [API reference](docs/en-US/api-reference.md) → [API recipes](docs/en-US/api-recipes.md) → [MCP federation](docs/en-US/mcp-federation.md)
-- **Contributors:** [Developer guide](docs/en-US/developer-guide.md) → [Testing](docs/en-US/testing.md) → [Contributing](docs/en-US/contributing-guide.md)
-- **All topics:** [English documentation](docs/en-US/README.md) · [Bilingual documentation index](docs/README.md)
+- **新用户：** [部署指南](docs/zh-CN/deployment.md) → [配置参考](docs/zh-CN/configuration.md) → [排错指南](docs/zh-CN/troubleshooting.md)
+- **运维人员：** [配置画像](docs/zh-CN/configuration-profiles.md) → [安全加固](docs/zh-CN/security-hardening.md) → [运维手册](docs/zh-CN/runbooks.md)
+- **集成开发：** [API 参考](docs/zh-CN/api-reference.md) → [API 示例](docs/zh-CN/api-recipes.md) → [MCP 联邦](docs/zh-CN/mcp-federation.md)
+- **项目贡献：** [开发者指南](docs/zh-CN/developer-guide.md) → [测试指南](docs/zh-CN/testing.md) → [贡献规范](docs/zh-CN/contributing-guide.md)
+- **全部专题：** [中文文档](docs/zh-CN/README.md) · [双语文档索引](docs/README.md)
 
-## Project Layout
-
-```
-CyberStrikeAI/
-├── cmd/                 # Server, MCP stdio entrypoints, tooling
-├── internal/            # Agent, MCP core, handlers, C2 (`internal/c2`), security executor
-├── web/                 # React + Semi Design source and built assets
-├── tools/               # YAML tool recipes (100+ examples provided)
-├── roles/               # Role configurations (12+ predefined security testing roles)
-├── skills/              # Agent Skills dirs (SKILL.md + optional files; demo: cyberstrike-pi-demo)
-├── agents/              # Multi-agent Markdown (orchestrator.md + sub-agent *.md)
-├── docs/                # Topic docs (deployment, config, security, API, knowledge base, C2, WebShell, etc.)
-├── images/              # Docs screenshots & diagrams
-├── config.yaml          # Runtime configuration
-├── run.sh               # Convenience launcher
-└── README*.md
-```
-
-## Basic Usage Examples
+## 项目结构
 
 ```
-Scan open ports on 192.168.1.1
-Perform a comprehensive port scan on 192.168.1.1 focusing on 80,443,22
-Check if https://example.com/page?id=1 is vulnerable to SQL injection
-Scan https://example.com for hidden directories and outdated software
-Enumerate subdomains for example.com, then run nuclei against the results
+CyberStrikeAI-Pro/
+├── cmd/                 # Web 服务、MCP stdio 入口及辅助工具
+├── internal/            # 智能体、MCP 核心、路由、C2（`internal/c2`）与执行器
+├── web/                 # 页面模板、静态资源与前端源码
+├── tools/               # YAML 工具目录（含 100+ 示例）
+├── roles/               # 角色配置文件目录（含 12+ 预设安全测试角色）
+├── skills/              # 智能体技能目录（SKILL.md + 可选文件；示例 cyberstrike-pi-demo）
+├── agents/              # 多代理 Markdown（orchestrator.md + 子代理 *.md）
+├── docs/                # 专题文档（部署、配置、安全、API、知识库、C2、WebShell 等）
+├── images/              # 文档配图
+├── config.example.yaml  # 配置模板
+├── config.yaml          # 首次启动生成的本地配置
+├── run.sh               # 启动脚本
+└── README.md            # 项目中文说明
 ```
 
-## Advanced Playbooks
+## 基础体验示例
 
 ```
-Load the recon-engagement template, run amass/subfinder, then brute-force dirs on every live host.
-Use external Burp-based MCP server for authenticated traffic replay, then pass findings back for graphing.
-Compress the 5 MB nuclei report, summarize critical CVEs, and attach the artifact to the conversation.
-Build an attack chain for the latest engagement and export the node list with severity >= high.
+扫描 192.168.1.1 的开放端口
+对 192.168.1.1 做 80/443/22 重点扫描
+检查 https://example.com/page?id=1 是否存在 SQL 注入
+枚举 https://example.com 的隐藏目录与组件漏洞
+获取 example.com 的子域并批量执行 nuclei
 ```
 
-## 404Starlink 
+## 进阶剧本示例
 
-<img src="./images/404StarLinkLogo.png" width="30%">
+```
+加载侦察剧本：先 amass/subfinder，再对存活主机进行目录爆破。
+挂载基于 Burp 的外部 MCP，完成认证流量回放并回传到攻击链。
+将 5 MB 的 nuclei 报告压缩，汇总高危 CVE 并附到对话记录。
+构建最新一次测试的攻击链，只导出风险 >= 高的节点列表。
+```
 
-CyberStrikeAI has joined [404Starlink](https://github.com/knownsec/404StarLink)
+## 上游项目与社区
 
-## TCH Top-Ranked Intelligent Pentest Project  
+CyberStrikeAI-Pro 基于 [Ed1s0nZ/CyberStrikeAI](https://github.com/Ed1s0nZ/CyberStrikeAI) 开发。以下为上游项目的相关信息。
+
+### 404 星链计划
+
+<img src="./images/404StarLinkLogo.png" alt="404 星链计划" width="30%">
+
+CyberStrikeAI 现已加入 [404星链计划](https://github.com/knownsec/404StarLink)
+
+### TCH 智能渗透测试优秀项目
+
 <div align="left">
   <a href="https://zc.tencent.com/competition/competitionHackathon?code=cha004" target="_blank">
-    <img src="./images/tch.png" alt="TCH Top-Ranked Intelligent Pentest Project" width="30%">
+    <img src="./images/tch.png" alt="TCH 智能渗透测试优秀项目" width="30%">
   </a>
 </div>
 
+### 社区与支持
 
-
----
-
-## Community and Support
-
-- Join the community on [Discord](https://discord.gg/8PjVCMu8Zw).
+- 在 [Discord](https://discord.gg/8PjVCMu8Zw) 加入社区。
 
 <details>
-<summary><strong>WeCom group</strong></summary>
+<summary><strong>企业微信群</strong></summary>
 
-<img src="./images/wecom-group-cyberstrikeai-qr.png" alt="CyberStrikeAI WeCom group QR code" width="280">
+<img src="./images/wecom-group-cyberstrikeai-qr.png" alt="CyberStrikeAI 企业微信群二维码" width="280">
 
 </details>
 
-## License
+## 许可证
 
-CyberStrikeAI is licensed under the Apache License 2.0.  
-See the [LICENSE](LICENSE) file for details.
-
----
-
-## ⚠️ Disclaimer
-
-**This tool is for educational and authorized testing purposes only!**
-
-CyberStrikeAI is a professional security testing platform designed to assist security researchers, penetration testers, and IT professionals in conducting security assessments and vulnerability research **with explicit authorization**.
-
-**By using this tool, you agree to:**
-- Use this tool only on systems where you have clear written authorization
-- Comply with all applicable laws, regulations, and ethical standards
-- Take full responsibility for any unauthorized use or misuse
-- Not use this tool for any illegal or malicious purposes
-
-**The developers are not responsible for any misuse!** Please ensure your usage complies with local laws and regulations, and that you have obtained explicit authorization from the target system owner.
-
-For vulnerability reporting and deployment hardening guidance, see [SECURITY.md](SECURITY.md).
+CyberStrikeAI-Pro 沿用上游项目的 [Apache 2.0 许可证](LICENSE)。
 
 ---
 
-Need help or want to contribute? Open an issue or PR—community tooling additions are welcome!
+## ⚠️ 免责声明
+
+**本工具仅供教育和授权测试使用！**
+
+CyberStrikeAI-Pro 是一个专业的安全测试平台，旨在帮助安全研究人员、渗透测试人员和 IT 专业人员在**获得明确授权**的情况下进行安全评估和漏洞研究。
+
+**使用本工具即表示您同意：**
+- 仅在您拥有明确书面授权的系统上使用此工具
+- 遵守所有适用的法律法规和道德准则
+- 对任何未经授权的使用或滥用行为承担全部责任
+- 不会将本工具用于任何非法或恶意目的
+
+**开发者不对任何滥用行为负责！** 请确保您的使用符合当地法律法规，并获得目标系统所有者的明确授权。
+
+安全问题报告与部署加固建议见 [SECURITY.md](SECURITY.md)。
+
+---
+
+欢迎在[问题反馈](https://github.com/TCLKS/CyberStrikeAI-Pro/issues)中提出建议，或通过[拉取请求](https://github.com/TCLKS/CyberStrikeAI-Pro/pulls)贡献改进。
