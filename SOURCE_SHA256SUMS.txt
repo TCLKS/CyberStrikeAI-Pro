@@ -1258,7 +1258,7 @@ cdf8bb9bd4af83efe1815f8a251ec1437f1cde52acb429da050ff20fa03d6a2b  web/frontend/s
 03941a40ff86ce6bb9bc33e1314b3b335b5a7f4326d99a2c3c0353947391753a  web/frontend/src/pages/workflows/workflow-detail.jsx
 36c17056899345fa95d4b8075f8547ef48510b2c8e5a3c1ee1ec44bbe8a47265  web/frontend/src/pages/workflows/workflow-form.jsx
 db3541b7c4900580da2dc2f0c0c21b10ccf83d1449d3965c35098f8e6314b691  web/frontend/src/styles/app.css
-543a9b6e445cd28ed13557c7ef580f3a435eaeeb11065e788c4d2ad511d6fc65  web/frontend/tests/audit-model-probe.spec.mjs
+2b77de995de1fbd28ddddcd65bc138a3e3a20e07951d953eaecb736cae25bd27  web/frontend/tests/audit-model-probe.spec.mjs
 a2f15bc46f3f4695c8997ec383fbb6398ab6c5a3511895c5de21f3370fd0c70e  web/frontend/tests/chat-continuous.dom.test.mjs
 976568299e763657b53bbf73e51931b73b3d00e7c9dd8071594dbe57bc5680d8  web/frontend/tests/chat-continuous.spec.mjs
 faafa56b3a0bb98154a6baccf5fd6d69d4e85a49357bc205e2a2b833e9ca81cc  web/frontend/tests/chat-task-summary.spec.mjs
