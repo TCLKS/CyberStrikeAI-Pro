@@ -21,6 +21,8 @@ database:
 
 ## 内容目录
 
+新增的[评估复核与交付](assessment-review.md)包含 19 篇中文指南，以及按完整编号核对的 CWE、WSTG、ATT&CK 原名索引。使用前核对目录并扫描，检索示例见指南。
+
 默认目录是 `knowledge_base/`。项目中已有示例：
 
 ```text

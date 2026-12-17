@@ -1,0 +1,28 @@
+name: Review MCP
+on:
+  pull_request:
+    paths:
+      - 'mcp-servers/aimy-review/**'
+      - '.github/workflows/aimy-review.yml'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet -mod=readonly ./mcp-servers/aimy-review
+      - run: go test -mod=readonly -count=1 ./mcp-servers/aimy-review
+      - if: runner.os == 'Linux'
+        run: go test -mod=readonly -race -count=1 ./mcp-servers/aimy-review
+      - run: go build -mod=readonly -trimpath ./mcp-servers/aimy-review

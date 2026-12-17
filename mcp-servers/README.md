@@ -10,6 +10,7 @@ This directory contains **standalone MCP (Model Context Protocol) servers**. The
 
 | Server | Description |
 |--------|-------------|
+| [aimy-review](aimy-review/README.md) | Standalone Go service for reviewing redacted aimy results, coverage, labeled quality metrics and snapshot changes over stdio. |
 | [reverse_shell](reverse_shell/) | Reverse shell listener: start/stop listener, send commands to connected targets, full interactive workflow. |
 
 ## How to use
