@@ -3621,6 +3621,26 @@
     "detailMessage": "说明",
     "detailSession": "会话"
   },
+  "ipAccess": {
+    "title": "后台访问 IP 白名单",
+    "desc": "启用后，只有名单内的地址可以访问后台和 API。登录验证和账号权限仍然有效。",
+    "enable": "启用 IP 白名单",
+    "entries": "允许访问的 IP 或网段",
+    "help": "每行一个 IPv4、IPv6 地址或 CIDR 网段，最多 256 条。启用时必须包含当前 IP。",
+    "current": "当前访问 IP",
+    "add": "加入当前 IP",
+    "reload": "重新加载",
+    "save": "保存白名单",
+    "saved": "后台访问 IP 白名单已保存并生效。",
+    "proxy": "无法确认当前 IP。请检查服务器的可信代理设置及转发头。",
+    "failed": "无法读取或保存白名单，请重新加载后重试。",
+    "invalid_entries": "请检查地址和网段。启用时不能为空，不支持 /0、主机名或带主机位的网段。",
+    "lockout": "当前 IP 不在名单内，未保存。请先加入当前 IP。",
+    "wrong_password": "当前密码不正确，白名单未修改。",
+    "stale": "白名单已经变更，请重新加载后再编辑。",
+    "rate_limited": "验证过于频繁，请稍后重试。",
+    "confirm_off": "关闭后将不再限制访问 IP，确认关闭吗？"
+  },
   "settingsSecurity": {
     "currentRequired": "请输入当前密码",
     "newTooShort": "新密码至少需要 8 位",

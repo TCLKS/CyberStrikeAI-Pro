@@ -24,6 +24,7 @@ import (
 	"cyberstrike-ai/internal/database"
 	"cyberstrike-ai/internal/handler"
 	"cyberstrike-ai/internal/hitl"
+	"cyberstrike-ai/internal/ipallowlist"
 	"cyberstrike-ai/internal/knowledge"
 	"cyberstrike-ai/internal/logger"
 	"cyberstrike-ai/internal/mcp"
@@ -49,6 +50,7 @@ type App struct {
 	configDir          string
 	logger             *logger.Logger
 	router             *gin.Engine
+	access             *ipallowlist.Gate
 	mcpServer          *mcp.Server
 	externalMCPMgr     *mcp.ExternalMCPManager
 	agent              *agent.Agent
@@ -115,6 +117,12 @@ func New(cfg *config.Config, log *logger.Logger, configPath, updateActivation st
 	db, err := database.NewDB(dbPath, log.Logger)
 	if err != nil {
 		return nil, fmt.Errorf("初始化数据库失败: %w", err)
+	}
+
+	access, err := ipallowlist.Open(db.DB, os.Getenv("CYBERSTRIKE_TRUSTED_PROXIES"))
+	if err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("加载后台 IP 白名单: %w", err)
 	}
 
 	// 认证管理器（数据库初始化后挂载 RBAC）
@@ -520,6 +528,7 @@ func New(cfg *config.Config, log *logger.Logger, configPath, updateActivation st
 		configDir:          configDir,
 		logger:             log,
 		router:             router,
+		access:             access,
 		mcpServer:          mcpServer,
 		externalMCPMgr:     externalMCPMgr,
 		agent:              agent,
@@ -723,6 +732,7 @@ func (a *App) RunWithContext(ctx context.Context) error {
 		mux.HandleFunc("/mcp", a.mcpHandlerWithAuth)
 
 		mcpServer = &http.Server{Addr: mcpAddr, Handler: mux}
+		a.access.Protect(mcpServer)
 		go func() {
 			if err := mcpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 				a.logger.Error("MCP服务器启动失败", zap.Error(err))
@@ -738,6 +748,7 @@ func (a *App) RunWithContext(ctx context.Context) error {
 	}
 
 	srv := &http.Server{Addr: addr, Handler: a.router}
+	a.access.Protect(srv)
 	var mainMux *mainServerMux
 	httpRedirect := config.ServerHTTPRedirectEnabled(&a.config.Server)
 	if tlsMode != mainTLSOff {
@@ -797,6 +808,7 @@ func (a *App) RunWithContext(ctx context.Context) error {
 			return err
 		}
 		mainMux = newMainServerMux(ln, srv, portFromListenAddr(addr), a.logger.Logger)
+		a.access.Protect(mainMux.redirectSrv)
 		err = mainMux.Serve()
 	case tlsMode == mainTLSOff:
 		err = srv.ListenAndServe()
@@ -1150,6 +1162,9 @@ func setupRoutes(
 
 		// 配置管理
 		protected.GET("/config", configHandler.GetConfig)
+		accessHandler := handler.NewIPAllowlistHandler(app.access, authManager, auditSvc)
+		protected.GET("/config/ip-allowlist", accessHandler)
+		protected.PUT("/config/ip-allowlist", accessHandler)
 		protected.GET("/tool-guard", configHandler.GetToolGuard)
 		protected.PUT("/tool-guard", configHandler.UpdateToolGuard)
 		protected.POST("/tool-guard/test", configHandler.TestToolGuard)

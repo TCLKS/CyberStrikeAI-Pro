@@ -109,6 +109,8 @@ server:
 
 ## 反向代理
 
+启用后台 IP 白名单前，请先[配置可信代理并核对当前 IP](security-hardening.md#后台访问-ip-白名单)。以下示例假定 Nginx 直接接收客户端连接，并覆盖客户端传入的转发头。
+
 Nginx 示例：
 
 ```nginx
@@ -125,7 +127,7 @@ server {
         proxy_pass http://127.0.0.1:8080;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto https;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";

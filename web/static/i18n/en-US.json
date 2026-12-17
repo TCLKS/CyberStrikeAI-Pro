@@ -3633,6 +3633,26 @@
     "detailMessage": "Message",
     "detailSession": "Session"
   },
+  "ipAccess": {
+    "title": "Admin IP allowlist",
+    "desc": "Restrict the dashboard and APIs to the listed addresses. Sign-in and account permissions still apply.",
+    "enable": "Enable IP allowlist",
+    "entries": "Allowed IP addresses or networks",
+    "help": "One IPv4, IPv6 or CIDR per line, up to 256. Include your current IP before enabling.",
+    "current": "Current IP",
+    "add": "Add current IP",
+    "reload": "Reload",
+    "save": "Save allowlist",
+    "saved": "IP access settings applied.",
+    "proxy": "Cannot verify your IP. Check trusted proxy settings and forwarded headers.",
+    "failed": "Could not load or save the list. Reload and retry.",
+    "invalid_entries": "Check the list. It cannot be empty when enabled. No /0, hostnames or CIDRs with host bits.",
+    "lockout": "Your current IP would be blocked. Add it first.",
+    "wrong_password": "Incorrect password. No changes saved.",
+    "stale": "The allowlist changed. Reload before editing.",
+    "rate_limited": "Too many checks. Try again later.",
+    "confirm_off": "Disable IP restrictions for all clients?"
+  },
   "settingsSecurity": {
     "currentRequired": "Enter your current password",
     "newTooShort": "The new password must contain at least 8 characters",

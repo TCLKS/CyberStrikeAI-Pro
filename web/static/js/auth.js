@@ -41,6 +41,7 @@ function saveAuth(token, expiresAt, meta = {}) {
 }
 
 function clearAuthStorage() {
+    window.ipAllowlistPanel?.open(false);
     authToken = null;
     authTokenExpiry = null;
     authUser = null;
