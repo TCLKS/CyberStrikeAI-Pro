@@ -185,7 +185,15 @@ func (m *mainServerMux) serveHTTPS(pc *peekedConn, localAddr net.Addr) {
 	if srv.TLSNextProto != nil {
 		proto := tlsConn.ConnectionState().NegotiatedProtocol
 		if fn := srv.TLSNextProto[proto]; fn != nil {
-			fn(srv, tlsConn, srv.Handler)
+			// Manual ALPN dispatch skips http.Server.ConnContext. Supply the same
+			// connection to HTTP/2 handlers so access revocation closes streams.
+			handler := srv.Handler
+			if srv.ConnContext != nil {
+				handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					srv.Handler.ServeHTTP(w, r.WithContext(srv.ConnContext(r.Context(), tlsConn)))
+				})
+			}
+			fn(srv, tlsConn, handler)
 			return
 		}
 	}

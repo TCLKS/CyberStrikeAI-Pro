@@ -718,6 +718,7 @@ function switchSettingsSection(section) {
         activeContent.classList.add('active');
         initSettingsCustomSelects(activeContent);
     }
+    window.ipAllowlistPanel?.open(section === 'security');
     if (section === 'token-usage' && typeof refreshTokenUsage === 'function') {
         refreshTokenUsage();
     } else if (typeof stopTokenUsageRequests === 'function') {

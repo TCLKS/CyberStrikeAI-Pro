@@ -36,8 +36,21 @@ func readTestPID(t *testing.T, path string) int {
 
 func requireProcessGone(t *testing.T, pid int) {
 	t.Helper()
+	waitForTestPID(t, pid, false)
+}
+
+func waitForTestPID(t *testing.T, pid int, orphan bool) {
+	t.Helper()
 	deadline := time.Now().Add(time.Second)
 	for time.Now().Before(deadline) {
+		if orphan {
+			// Only the orphaned fixture may be ours to reap. Its parent is
+			// owned by exec.Cmd.Wait. Never wait for an unrelated PID.
+			_, err := syscall.Wait4(pid, nil, syscall.WNOHANG, nil)
+			if err != nil && err != syscall.ECHILD && err != syscall.EINTR {
+				t.Fatalf("wait for orphan %d: %v", pid, err)
+			}
+		}
 		if syscall.Kill(pid, 0) == syscall.ESRCH {
 			return
 		}
@@ -118,6 +131,7 @@ func TestProcessScope_AgentBackgroundReturnsPromptlyAndIsOwned(t *testing.T) {
 }
 
 func TestProcessScope_ForceKillsIgnoringTERMAndGrandchild(t *testing.T) {
+	adoptTestOrphans(t)
 	scope := NewProcessScope()
 	t.Cleanup(func() { _ = scope.Close() })
 	ctx := WithProcessScope(context.Background(), scope)
@@ -131,7 +145,7 @@ func TestProcessScope_ForceKillsIgnoringTERMAndGrandchild(t *testing.T) {
 		t.Fatal(err)
 	}
 	requireProcessGone(t, session.rootPID)
-	requireProcessGone(t, childPID)
+	waitForTestPID(t, childPID, true)
 	if session.Cmd.ProcessState == nil {
 		t.Fatal("root process was not reaped")
 	}
@@ -179,6 +193,7 @@ func TestProcessScope_UnmanagedBackgroundRejected(t *testing.T) {
 }
 
 func TestProcessScope_ForegroundExitKillsLeftoverChild(t *testing.T) {
+	adoptTestOrphans(t)
 	scope := NewProcessScope()
 	t.Cleanup(func() { _ = scope.Close() })
 	ctx := WithProcessScope(context.Background(), scope)
@@ -192,7 +207,7 @@ func TestProcessScope_ForegroundExitKillsLeftoverChild(t *testing.T) {
 	if err := scope.Close(); err != nil {
 		t.Fatal(err)
 	}
-	requireProcessGone(t, pid)
+	waitForTestPID(t, pid, true)
 }
 
 func TestProcessScopeCleanupTimeoutConfiguration(t *testing.T) {

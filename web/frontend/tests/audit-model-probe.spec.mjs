@@ -6,7 +6,11 @@ const mainModel = { provider: 'claude', base_url: 'https://main.example.test', m
 async function openAuditCard(main) {
     const section = main.locator('.settings-audit-model');
     await section.getByText('审计模型', { exact: true }).click();
-    return section.locator('.settings-probe-card');
+    const card = section.locator('.settings-probe-card');
+    await expect(card).toBeVisible();
+    // The fields mount before the sliding panel has finished opening.
+    await expect(section.locator('.semi-collapsible-transition')).toHaveCount(0);
+    return card;
 }
 
 test.describe('audit model configuration and connection test', () => {
@@ -70,29 +74,30 @@ test.describe('audit model configuration and connection test', () => {
         const save = card.getByRole('button', { name: '保存审计模型', exact: true });
         await expect(save).toBeDisabled();
 
-        // Fill fields and verify reset restores baseline.
-        await card.getByLabel('API 地址', { exact: true }).fill('https://api.deepseek.com/v1');
-        await card.getByLabel('API 密钥', { exact: true }).fill('sk-audit');
-        await card.getByLabel('模型', { exact: true }).fill('deepseek-flash');
         const provider = card.getByRole('combobox', { name: 'API 提供商', exact: true });
-        await provider.click();
-        await page.getByRole('option').filter({ hasText: '兼容 OpenAI 的接口' }).click();
-        await expect(save).toBeEnabled();
+        async function fillDraft() {
+            await card.getByLabel('API 地址', { exact: true }).fill('https://api.deepseek.com/v1');
+            await card.getByLabel('API 密钥', { exact: true }).fill('sk-audit');
+            await card.getByLabel('模型', { exact: true }).fill('deepseek-flash');
+            await provider.click();
+            await page.getByRole('option').filter({ hasText: '兼容 OpenAI 的接口' }).click();
+            // Semi Select notifies the controlled form after the dropdown closes.
+            await expect(provider).toContainText('兼容 OpenAI 的接口');
+            await expect(save).toBeEnabled();
+        }
 
+        await fillDraft();
         await card.getByRole('button', { name: '撤销修改', exact: true }).click();
         await expect(save).toBeDisabled();
         await expect(card.getByLabel('模型', { exact: true })).toHaveValue('');
+        await expect(provider).toContainText('继承主模型');
 
         // Re-apply changes, hit save failure, then succeed with apply retry.
-        await card.getByLabel('API 地址', { exact: true }).fill('https://api.deepseek.com/v1');
-        await card.getByLabel('API 密钥', { exact: true }).fill('sk-audit');
-        await card.getByLabel('模型', { exact: true }).fill('deepseek-flash');
-        await provider.click();
-        await page.getByRole('option').filter({ hasText: '兼容 OpenAI 的接口' }).click();
-
+        await fillDraft();
         await save.click();
         await expect(card.getByText('示例审计模型保存失败', { exact: true })).toBeVisible();
         await expect(save).toBeEnabled();
+        expect(mockApi.calls('PUT', '/api/config')[0].body.hitl_audit_model.provider).toBe('openai_compatible');
 
         mockApi.respond('PUT', '/api/config', ({ body }) => {
             const patch = body.hitl_audit_model;
@@ -108,7 +113,10 @@ test.describe('audit model configuration and connection test', () => {
         mockApi.fail('POST', '/api/config/apply', '示例审计配置应用失败');
 
         await save.click();
+        const retry = card.getByRole('button', { name: '重试应用', exact: true });
+        await expect(retry).toBeEnabled();
         await expect(save).toBeDisabled();
+        expect(mockApi.calls('PUT', '/api/config')).toHaveLength(2);
         expect(mockApi.calls('PUT', '/api/config').at(-1).body).toEqual({
             hitl_audit_model: {
                 provider: 'openai_compatible',
@@ -117,8 +125,6 @@ test.describe('audit model configuration and connection test', () => {
                 model: 'deepseek-flash'
             }
         });
-        const retry = card.getByRole('button', { name: '重试应用', exact: true });
-        await expect(retry).toBeEnabled();
         mockApi.respond('POST', '/api/config/apply', { json: {} });
         await retry.click();
         await expect(retry).toHaveCount(0);

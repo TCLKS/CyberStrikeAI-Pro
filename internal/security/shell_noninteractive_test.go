@@ -109,20 +109,27 @@ func TestNonInteractiveStdinReadBlocksWithoutRedirect(t *testing.T) {
 	defer r.Close()
 	// 保持 w 打开且不写数据，模拟「等待用户输入」
 
-	cmd := exec.Command("sh", "-c", `read x; echo done`)
+	defer w.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "sh", "-c", `read x; echo done`)
 	cmd.Stdin = r
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
 
 	done := make(chan error, 1)
-	go func() { done <- cmd.Run() }()
-
+	go func() { done <- cmd.Wait() }()
 	select {
 	case err := <-done:
 		t.Fatalf("expected hang, but command finished: %v", err)
 	case <-time.After(500 * time.Millisecond):
-		if cmd.Process != nil {
-			_ = cmd.Process.Kill()
+		// EOF releases read. Verify normal exit without racing Cmd.Start.
+		if err := w.Close(); err != nil {
+			t.Fatal(err)
 		}
-		_ = w.Close()
-		<-done // 等待 goroutine 退出
+		if err := <-done; err != nil {
+			t.Fatalf("read did not exit after EOF: %v", err)
+		}
 	}
 }

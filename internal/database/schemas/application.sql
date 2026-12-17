@@ -902,3 +902,10 @@ CREATE UNIQUE INDEX uq_workflow_package_imports_inspection_success ON workflow_p
 CREATE TABLE pi_session_roots (
     path TEXT PRIMARY KEY
 );
+
+CREATE TABLE admin_ip_allowlist (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    enabled INTEGER NOT NULL CHECK (enabled IN (0, 1)),
+    entries TEXT NOT NULL,
+    revision INTEGER NOT NULL CHECK (revision > 0)
+);

@@ -257,6 +257,8 @@ Content-Type: application/json
 - `GET /api/config`
 - `PUT /api/config`
 - `POST /api/config/apply`
+- `GET /api/config/ip-allowlist` 仅限管理员。返回 `enabled`、`entries`、`revision` 和服务器识别的 `client_ip`。
+- `PUT /api/config/ip-allowlist` 仅限管理员。使用 Bearer 登录凭证和 JSON 提交 `enabled`、`entries`、读取时的 `revision` 及当前 `password`。修改冲突返回 409，请重新读取。请勿记录请求正文。
 - `GET /api/config/tools`
 - `GET /api/config/tools/:name/schema`
 - `POST /api/config/test-openai`

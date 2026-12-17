@@ -5171,6 +5171,38 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div id="ip-allowlist-panel" class="settings-subsection" hidden>
+                                    <h4 data-i18n="ipAccess.title">后台访问 IP 白名单</h4>
+                                    <p class="settings-description" data-i18n="ipAccess.desc">启用后，只有名单内的地址可以访问后台和 API。登录验证和账号权限仍然有效。</p>
+                                    <div class="settings-form">
+                                        <div class="form-group">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox" id="ip-allowlist-enabled" class="modern-checkbox" disabled>
+                                                <span class="checkbox-custom"></span>
+                                                <span class="checkbox-text" data-i18n="ipAccess.enable">启用 IP 白名单</span>
+                                            </label>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="ip-allowlist-entries" data-i18n="ipAccess.entries">允许访问的 IP 或网段</label>
+                                            <textarea id="ip-allowlist-entries" rows="4" dir="ltr" spellcheck="false" style="min-height: 100px" placeholder="192.0.2.10&#10;2001:db8::/64" aria-describedby="ip-allowlist-help" disabled></textarea>
+                                            <small id="ip-allowlist-help" class="form-hint" data-i18n="ipAccess.help">每行一个 IPv4、IPv6 地址或 CIDR 网段，最多 256 条。启用时必须包含当前 IP。</small>
+                                        </div>
+                                        <div class="form-group">
+                                            <div><span data-i18n="ipAccess.current">当前访问 IP</span> <code id="ip-allowlist-current" dir="ltr" style="overflow-wrap: anywhere"></code>
+                                                <button id="ip-allowlist-add" class="btn-secondary" type="button" data-i18n="ipAccess.add" disabled>加入当前 IP</button>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="ip-allowlist-password" data-i18n="settingsSecurity.currentPassword">当前密码</label>
+                                            <input type="password" id="ip-allowlist-password" autocomplete="current-password" placeholder="输入当前登录密码" data-i18n="settingsSecurity.currentPasswordPlaceholder" data-i18n-attr="placeholder" disabled>
+                                        </div>
+                                        <div id="ip-allowlist-error" class="password-field-error" role="alert" hidden></div>
+                                        <div class="form-actions">
+                                            <button id="ip-allowlist-reload" class="btn-secondary" type="button" data-i18n="ipAccess.reload">重新加载</button>
+                                            <button id="ip-allowlist-save" class="btn-primary" type="button" data-i18n="ipAccess.save" disabled>保存白名单</button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- 存储清理 -->
@@ -7074,7 +7106,7 @@
     <script src="/static/js/i18n.js"></script>
     <script src="/static/js/theme.js"></script>
     <script src="/static/js/builtin-tools.js"></script>
-    <script src="/static/js/auth.js?v=20261008-password-eye-1"></script>
+    <script src="/static/js/auth.js?v=20261217-ip-access"></script>
     <script src="/static/js/modal.js?v=20261115-extra-drawers"></script>
     <dialog id="vulnerability-download-dialog" aria-labelledby="vulnerability-download-heading" aria-describedby="vulnerability-download-hint">
         <div class="vulnerability-download-content">
@@ -7103,7 +7135,8 @@
     <script src="/static/js/hitl.js?v=20260819-1-pagination-20261027"></script>
     <script src="/static/js/tool-guard.js?v=20261010-conflict"></script>
     <script src="/static/js/token-usage.js?v=20261012-token-analytics"></script>
-    <script src="/static/js/settings.js?v=20261113-auto-context"></script>
+    <script src="/static/js/settings.js?v=20261217-ip-access"></script>
+    <script src="/static/js/ip-allowlist.js?v=20261217-1"></script>
     <script src="/static/js/audit-datetime-picker.js"></script>
     <script src="/static/js/audit.js?v=20261027-pagination-custom-select"></script>
     <script src="/static/js/storage.js"></script>

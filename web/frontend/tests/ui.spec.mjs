@@ -532,7 +532,7 @@ for (const uploadFails of [false, true]) {
         await expect(page).toHaveURL(new RegExp(`#/chat\\?conversation=${id}$`));
         expect(mockApi.calls('POST', '/api/agent/stream')[0].body).toEqual({
             message,
-            conversationId: '',
+            continuousRun: false, conversationId: '',
             ...(uploadFails ? {} : { attachments: [{ fileName: 'fixture-attachment.txt', mimeType: 'text/plain', serverPath: '/tmp/fixture-attachment.txt' }] })
         });
     });
@@ -1082,7 +1082,7 @@ test('chat: fake Enter send consumes finite SSE and reconciles stored history', 
     await expect(button(main, label('chat.send', '发送'))).toBeEnabled();
     await readsCompleted(mockApi, [`/api/conversations/${id}`]);
     expect(mockApi.writes().map(({ method, path, body }) => ({ method, path, body }))).toEqual([
-        { method: 'POST', path: '/api/agent/stream', body: { message, conversationId: '' } }
+        { method: 'POST', path: '/api/agent/stream', body: { message, continuousRun: false, conversationId: '' } }
     ]);
     await main.locator('.chat-events-strip .semi-collapse-header').click();
     await expect(main.locator('.chat-events-strip pre')).toContainText('"type":"response"');
@@ -1188,11 +1188,21 @@ test('project: list height follows the active detail tab', async ({ page, mockAp
     mockApi.respond('GET', `/api/projects/${PROJECT.id}/conversations`, { json: { conversations: [] } });
     const main = await visit(page, 'projects');
     for (const name of [label('projects.tabSettings', '设置'), label('projects.tabConversations', '关联对话'), label('projects.tabFacts', '事实黑板')]) {
-        await main.getByRole('tab', { name, exact: true }).click();
+        const tab = main.getByRole('tab', { name, exact: true });
+        await tab.click();
+        await expect(tab).toHaveAttribute('aria-selected', 'true');
         await ready(page);
-        const listBox = await main.locator('.project-list-card').boundingBox();
-        const detailBottom = await main.locator('.project-detail .cs-section-card').last().boundingBox();
-        expect(Math.abs(listBox.y + listBox.height - detailBottom.y - detailBottom.height)).toBeLessThanOrEqual(1);
+        // During a tab change React replaces the detail card. Measure the mounted panel.
+        const detail = main.locator('.project-detail > .cs-section-card');
+        await expect(detail).toBeVisible();
+        await expect.poll(async () => {
+            const [listBox, detailBox] = await Promise.all([
+                main.locator('.project-list-card').boundingBox(),
+                detail.boundingBox()
+            ]);
+            if (!listBox || !detailBox) return Infinity;
+            return Math.abs(listBox.y + listBox.height - detailBox.y - detailBox.height);
+        }).toBeLessThanOrEqual(1);
     }
     expect(mockApi.writes()).toEqual([]);
 });

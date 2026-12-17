@@ -15,6 +15,14 @@ This checklist covers pre-production and continuous hardening for CyberStrikeAI.
 - Connect only trusted external MCP services.
 - Back up `config.yaml`, `data/`, and custom resource directories.
 
+## Admin IP allowlist
+
+Administrators can enable the allowlist under **System settings → Security**. Verify your client IP and include it before saving with your current password. Use individual IPv4 or IPv6 addresses or canonical CIDRs, up to 256 entries. Keep a backup management IP. The main SQLite database stores the rules, and changes take effect immediately within the current process. Authentication and RBAC still apply.
+
+Direct connections use the TCP peer. For a reverse proxy, set `CYBERSTRIKE_TRUSTED_PROXIES` to a comma-separated list of exact last-hop addresses and restart. The trusted proxy must replace `X-Forwarded-For` with one verified client IP. Missing or multiple values are rejected. Never trust shared addresses. Restrict backend ports to the proxy and disable shared caching. The example below assumes Nginx receives traffic directly from clients. Confirm the displayed IP from separate networks before enabling the list.
+
+The rule covers incoming management HTTP traffic, including the separate MCP HTTP port, redirects, streams and WebSockets. It cannot distinguish users behind one NAT or cancel submitted background jobs. Enforce restrictions at the edge for multiple instances. Changes do not propagate between processes.
+
 ## Reverse Proxy Baseline
 
 ```nginx
@@ -22,7 +30,7 @@ client_max_body_size 200m;
 proxy_buffering off;
 proxy_http_version 1.1;
 proxy_set_header Host $host;
-proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+proxy_set_header X-Forwarded-For $remote_addr;
 proxy_set_header X-Forwarded-Proto https;
 proxy_set_header Upgrade $http_upgrade;
 proxy_set_header Connection "upgrade";
