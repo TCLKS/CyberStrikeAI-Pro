@@ -65,6 +65,8 @@ external_mcp:
 
 ## stdio
 
+需要处理脱敏的评估数据时，可以接入 [aimy-review](../../mcp-servers/aimy-review/README.md)。它以独立进程提供五项统计与复核工具，无需另开端口。
+
 stdio MCP 适合本机命令启动的工具服务。
 
 关注点：

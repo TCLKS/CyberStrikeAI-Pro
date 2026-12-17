@@ -10,6 +10,7 @@
 
 | 服务 | 说明 |
 |------|------|
+| [aimy-review](aimy-review/README.md) | 本地 Go 服务，使用 stdio 复核脱敏的 aimy 结果、证据分组、覆盖率、离线质量和交接差异。 |
 | [reverse_shell](reverse_shell/) | 反向 Shell：开启/停止监听、与已连接目标交互执行命令，完整交互流程。 |
 
 ## 使用方式
