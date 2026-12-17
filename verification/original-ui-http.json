@@ -1,0 +1,24 @@
+{
+  "server_start": "pass",
+  "http_frontend": "pass",
+  "login": "pass",
+  "sse_auto_continue": "pass",
+  "model_calls": 2,
+  "single_final_response": "pass",
+  "message_persisted": "pass",
+  "task_released": "pass",
+  "event_types": [
+    "agent_usage_summary",
+    "conversation",
+    "done",
+    "finalization_auto_continue",
+    "message_saved",
+    "progress",
+    "response",
+    "response_delta",
+    "response_start",
+    "run_policy",
+    "tool_call",
+    "tool_result"
+  ]
+}

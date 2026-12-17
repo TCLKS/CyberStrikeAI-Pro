@@ -1,0 +1,216 @@
+go version go1.26.5 linux/amd64
+v24.22.3
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+
+added 124 packages in 4s
+npm warn install-scripts 2 packages have install scripts not yet covered by allowScripts:
+npm warn install-scripts   @google/genai@2.21.0 (preinstall: echo 'preinstall: no-op')
+npm warn install-scripts   protobufjs@7.6.6 (postinstall: node scripts/postinstall)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> @cyberstrike-ai/pi-runtime@0.1.0 build
+> tsc -p tsconfig.json
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> @cyberstrike-ai/pi-runtime@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ the worker flushes a fatal record for a truncated input at EOF (642.418164ms)
+✔ send waits for the write callback even below the stream high water mark (209.022386ms)
+✔ a slow reader receives the complete final JSON before an immediate exit (135.113916ms)
+✔ tool JSON compaction preserves evidence, numeric lexemes and duplicate keys (0.934699ms)
+✔ JSONL preserves Unicode separators and fragmented UTF-8 (2.081713ms)
+✔ native chat images reach image-capable models without appearing in host events (3111.916972ms)
+✔ real Pi SDK streams, invokes only host tools and restores persisted sessions (1690.367282ms)
+✔ legacy Pi sessions resume in place without invalidating saved evidence paths (752.881879ms)
+✔ Pi accepts steering while the worker is still preparing its session (733.730384ms)
+✔ OpenAI-compatible requests keep historical tool results in their own assistant batch (2444.045695ms)
+✔ model transport honors HTTP_PROXY and NO_PROXY (1573.559699ms)
+✔ cancel rejects a pending host tool and settles without another model call (848.865093ms)
+✔ native virtual model routes a transient retry to the configured fallback (2819.846579ms)
+✔ process loss preserves the session and marks uncertain tools without replaying them (1778.249332ms)
+✔ native tool search loads a deferred host tool without exposing the full catalog (791.540603ms)
+✔ economy compacts persisted tool JSON while preserving reasoning and original session evidence (1681.007775ms)
+✔ provider custom credentials never cross a redirect origin (778.278599ms)
+✔ same-origin model redirects retain method, payload and configured headers (1009.615291ms)
+✔ native compaction retains provenance and exposes a real session entry for project memory (1036.885217ms)
+✔ interleaved OpenAI tool argument chunks retain their call identities (956.55478ms)
+✔ OpenAI Responses returns native tool calls and consumes their results (780.670732ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23478.066313
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+
+added 302 packages in 6s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.27.1 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> cyberstrikeai-frontend@1.0.0 test:continuous-dom
+> node --test tests/chat-continuous.dom.test.mjs
+
+✔ real chat switch persists and sends continuousRun=true through the real request hook (947.413884ms)
+✔ quiet execution hides interim text and preserves the expanded final result (5.701078ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1287.070546
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> cyberstrikeai-frontend@1.0.0 build
+> vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 3095 modules transformed.
+rendering chunks...
+computing gzip size...
+../static/app/index.html                                       1.59 kB │ gzip:   0.68 kB
+../static/app/assets/c2-profiles-BpNJlhDC.css                  0.26 kB │ gzip:   0.20 kB
+../static/app/assets/c2-tasks-B5H34xZF.css                     0.27 kB │ gzip:   0.18 kB
+../static/app/assets/c2-listeners-KjhK45yg.css                 0.33 kB │ gzip:   0.20 kB
+../static/app/assets/c2-events-BVd4qqKy.css                    0.39 kB │ gzip:   0.23 kB
+../static/app/assets/c2-payloads-CnRJmaJm.css                  0.48 kB │ gzip:   0.28 kB
+../static/app/assets/asset-overview-TjcTeyEy.css               1.14 kB │ gzip:   0.42 kB
+../static/app/assets/c2-shared-B-Nz9eUh.css                    1.70 kB │ gzip:   0.59 kB
+../static/app/assets/chat-files-wKL7Vwmw.css                   1.70 kB │ gzip:   0.53 kB
+../static/app/assets/api-docs-B_T3BEfL.css                     1.82 kB │ gzip:   0.68 kB
+../static/app/assets/info-collect-BrIcieOX.css                 1.85 kB │ gzip:   0.58 kB
+../static/app/assets/tasks-BtBBHKoW.css                        1.93 kB │ gzip:   0.67 kB
+../static/app/assets/asset-library-a5Vth3JU.css                1.99 kB │ gzip:   0.61 kB
+../static/app/assets/mcp-management-CEr7J00D.css               2.04 kB │ gzip:   0.62 kB
+../static/app/assets/tool-guard-DKIWLN1V.css                   2.06 kB │ gzip:   0.69 kB
+../static/app/assets/workflows-EsKm07MV.css                    2.48 kB │ gzip:   0.78 kB
+../static/app/assets/roles-management-CAkb5FLz.css             2.67 kB │ gzip:   0.70 kB
+../static/app/assets/c2-sessions-DLf_n8Eq.css                  3.12 kB │ gzip:   0.88 kB
+../static/app/assets/settings-i8zJhYeE.css                     3.82 kB │ gzip:   1.09 kB
+../static/app/assets/hitl-BqmzzDjt.css                         3.85 kB │ gzip:   1.03 kB
+../static/app/assets/mcp-monitor-8VvqmnVY.css                  3.94 kB │ gzip:   1.03 kB
+../static/app/assets/webshell-BdcYpY5u.css                     5.23 kB │ gzip:   1.15 kB
+../static/app/assets/vulnerabilities-BPt2JmiL.css              9.04 kB │ gzip:   1.82 kB
+../static/app/assets/projects-BDwUv98l.css                    13.10 kB │ gzip:   2.89 kB
+../static/app/assets/dashboard-Dk6QMmtm.css                   14.95 kB │ gzip:   3.00 kB
+../static/app/assets/index-DDEfT02L.css                       19.88 kB │ gzip:   4.24 kB
+../static/app/assets/chat-DOeF4FRd.css                        25.16 kB │ gzip:   4.92 kB
+../static/app/assets/semi-BUXPdXzR.css                       518.62 kB │ gzip:  57.16 kB
+../static/app/assets/model-channel-mQ6lfvSO.js                 0.31 kB │ gzip:   0.22 kB
+../static/app/assets/retest-EzTZPjnQ.js                        0.40 kB │ gzip:   0.24 kB
+../static/app/assets/rolldown-runtime-WkwZ5CU-.js              0.59 kB │ gzip:   0.36 kB
+../static/app/assets/c2-shared-CcWT78lo.js                     1.62 kB │ gzip:   0.64 kB
+../static/app/assets/AssetBits-RToEHLbz.js                     1.71 kB │ gzip:   0.77 kB
+../static/app/assets/project-form-BiCdo-si.js                  2.17 kB │ gzip:   1.21 kB
+../static/app/assets/skills-monitor-DLK7feAO.js                2.54 kB │ gzip:   1.28 kB
+../static/app/assets/agents-management-B2Pv_bDr.js             2.82 kB │ gzip:   1.47 kB
+../static/app/assets/knowledge-retrieval-logs-Cfz1uOeu.js      3.17 kB │ gzip:   1.61 kB
+../static/app/assets/c2-shared-DI9tbBIU.js                     3.56 kB │ gzip:   1.56 kB
+../static/app/assets/api-docs-Bjq9atxM.js                      3.91 kB │ gzip:   1.75 kB
+../static/app/assets/skills-management-DLxOcXT_.js             5.92 kB │ gzip:   2.68 kB
+../static/app/assets/c2-events-fK5gMU7Q.js                     6.54 kB │ gzip:   2.44 kB
+../static/app/assets/knowledge-management-XvOI9yjd.js          6.58 kB │ gzip:   2.81 kB
+../static/app/assets/asset-overview-BwonxQOU.js                6.91 kB │ gzip:   2.75 kB
+../static/app/assets/assetTarget-D2PEjBAg.js                   7.19 kB │ gzip:   3.16 kB
+../static/app/assets/c2-profiles-DR-kWDk2.js                   7.77 kB │ gzip:   3.05 kB
+../static/app/assets/c2-payloads-4hJB_Ue3.js                   7.81 kB │ gzip:   2.61 kB
+../static/app/assets/AssetEditorModal-DEVxN6Y_.js              8.05 kB │ gzip:   3.22 kB
+../static/app/assets/c2-tasks-Dq2iBbS_.js                     10.40 kB │ gzip:   3.80 kB
+../static/app/assets/c2-listeners-CQ2Yju_C.js                 10.42 kB │ gzip:   3.77 kB
+../static/app/assets/platform-rbac-Dc8xAgMB.js                11.28 kB │ gzip:   4.13 kB
+../static/app/assets/roles-management-iMKsPO2L.js             13.69 kB │ gzip:   4.89 kB
+../static/app/assets/chat-files-C0Nzi-m2.js                   14.10 kB │ gzip:   4.64 kB
+../static/app/assets/mcp-management-8pgtlGnO.js               14.43 kB │ gzip:   5.31 kB
+../static/app/assets/tool-guard-Bnw1DLYK.js                   15.55 kB │ gzip:   5.42 kB
+../static/app/assets/info-collect-gtMgxtXM.js                 16.38 kB │ gzip:   5.98 kB
+../static/app/assets/mcp-monitor-Dielr5rF.js                  19.36 kB │ gzip:   6.81 kB
+../static/app/assets/dashboard-7l0-WFgV.js                    20.40 kB │ gzip:   7.18 kB
+../static/app/assets/c2-sessions-B-9q-NAA.js                  23.30 kB │ gzip:   7.45 kB
+../static/app/assets/hitl-CkgbmVYf.js                         26.80 kB │ gzip:   8.45 kB
+../static/app/assets/webshell-D_Gaq9WO.js                     30.41 kB │ gzip:   9.88 kB
+../static/app/assets/tasks-Dw0hVlPM.js                        31.15 kB │ gzip:   8.75 kB
+../static/app/assets/asset-library-CGaHzQq4.js                34.08 kB │ gzip:  11.36 kB
+../static/app/assets/workflows-45s6A5PR.js                    34.36 kB │ gzip:  10.45 kB
+../static/app/assets/vulnerabilities-CBvifB2_.js              43.54 kB │ gzip:  12.75 kB
+../static/app/assets/projects-bhF3Ar7A.js                     57.69 kB │ gzip:  17.42 kB
+../static/app/assets/chat-B4mfe5VB.js                         73.06 kB │ gzip:  23.86 kB
+../static/app/assets/settings-BeXpyxqO.js                     82.68 kB │ gzip:  25.24 kB
+../static/app/assets/index-CD7jKY8N.js                       115.31 kB │ gzip:  40.25 kB
+../static/app/assets/react-QV7DAAIx.js                       296.85 kB │ gzip:  92.95 kB
+../static/app/assets/cytoscape.esm-BPjn7guX.js               433.36 kB │ gzip: 137.30 kB
+../static/app/assets/semi-CHxO7u8f.js                      1,305.37 kB │ gzip: 343.05 kB
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "" in "node_modules/@mdx-js/mdx/lib/util/resolve-evaluate-options.js" may not be preserved when bundling.
+    ╭─[ node_modules/@mdx-js/mdx/lib/util/resolve-evaluate-options.js:48:1 ]
+    │
+ 48 │ ''
+    │ ─┬  
+    │  ╰── module level directive may not be preserved
+    │ 
+    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+────╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "" in "node_modules/@mdx-js/mdx/lib/util/estree-util-is-declaration.js" may not be preserved when bundling.
+    ╭─[ node_modules/@mdx-js/mdx/lib/util/estree-util-is-declaration.js:11:1 ]
+    │
+ 11 │ ''
+    │ ─┬  
+    │  ╰── module level directive may not be preserved
+    │ 
+    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+────╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "" in "node_modules/@mdx-js/mdx/lib/util/estree-util-create.js" may not be preserved when bundling.
+   ╭─[ node_modules/@mdx-js/mdx/lib/util/estree-util-create.js:6:1 ]
+   │
+ 6 │ ''
+   │ ─┬  
+   │  ╰── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "" in "node_modules/hast-util-to-estree/lib/handlers/text.js" may not be preserved when bundling.
+   ╭─[ node_modules/hast-util-to-estree/lib/handlers/text.js:9:1 ]
+   │
+ 9 │ ''
+   │ ─┬  
+   │  ╰── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "" in "node_modules/hast-util-to-estree/lib/handlers/comment.js" may not be preserved when bundling.
+    ╭─[ node_modules/hast-util-to-estree/lib/handlers/comment.js:12:1 ]
+    │
+ 12 │ ''
+    │ ─┬  
+    │  ╰── module level directive may not be preserved
+    │ 
+    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+────╯
+
+[EVAL] Use of direct `eval` function is strongly discouraged as it poses security risks and may cause issues with minification.
+       ╭─[ node_modules/lottie-web/build/player/lottie.js:14422:33 ]
+       │
+ 14422 │       var expression_function = eval('[function _expression_function(){' + val + ';scoped_bm_rt=$bm_rt}]')[0]; // eslint-disable-line no-eval
+       │                                 ──┬─  
+       │                                   ╰─── Use of direct `eval` here.
+       │ 
+       │ Help: Consider using indirect eval. For more information, check the documentation: https://rolldown.rs/guide/troubleshooting#avoiding-direct-eval
+───────╯
+
+✓ built in 896ms

@@ -1,0 +1,15 @@
+{
+  "baseline_commit": "8d23091db90443b434bdfef4915de668c4a357d2",
+  "original_files": 122,
+  "unchanged_files": 119,
+  "changed_files": [
+    "templates/index.html",
+    "static/js/chat.js",
+    "static/js/monitor.js"
+  ],
+  "existing_stylesheets_changed": 0,
+  "added_ui_files": [
+    "static/js/chat-continuous.js",
+    "static/css/chat-continuous.css"
+  ]
+}

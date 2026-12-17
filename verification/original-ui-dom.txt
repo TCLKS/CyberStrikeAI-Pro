@@ -1,0 +1,15 @@
+✔ original page has one switch; it persists across reload and isolates conversations (1225.872695ms)
+✔ quiet mode collapses once, retains evidence and allows manual expansion (311.446481ms)
+✔ original sendMessage sends continuousRun and binds the new conversation (single) (290.142497ms)
+✔ original sendMessage sends continuousRun and binds the new conversation (deep) (273.059453ms)
+✔ original sendMessage sends continuousRun and binds the new conversation (plan_execute) (245.120216ms)
+✔ original sendMessage sends continuousRun and binds the new conversation (supervisor) (253.551839ms)
+✔ blocked final response keeps the backend deliverable visible (239.710151ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3420.403868

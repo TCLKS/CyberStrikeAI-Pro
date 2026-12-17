@@ -1,0 +1,1 @@
+PASS: detached HEAD -> main; origin/main aligned; original main backed up; config/data/custom agent preserved.

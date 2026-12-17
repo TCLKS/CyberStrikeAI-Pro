@@ -1,0 +1,14 @@
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.019s
+
+OK
+Prepared 21 files; existing user data excluded.
+apply: 21 files
+rollback: 21 files
+Prepared 21 files; existing user data excluded.
+apply: 21 files
+rollback: 21 files
+Prepared 10 files; existing user data excluded.
+apply: 10 files
+rollback: 10 files

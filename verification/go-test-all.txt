@@ -1,0 +1,48 @@
+?   	cyberstrike-ai/cmd/build-runtime	[no test files]
+ok  	cyberstrike-ai/cmd/longrun-config	(cached)
+?   	cyberstrike-ai/cmd/mcp-stdio	[no test files]
+ok  	cyberstrike-ai/cmd/server	(cached)
+?   	cyberstrike-ai/cmd/test-config	[no test files]
+?   	cyberstrike-ai/cmd/test-external-mcp	[no test files]
+?   	cyberstrike-ai/cmd/test-sse-mcp-server	[no test files]
+ok  	cyberstrike-ai/internal/agent	(cached)
+ok  	cyberstrike-ai/internal/agentfinalizer	(cached)
+ok  	cyberstrike-ai/internal/agentruntime	(cached)
+ok  	cyberstrike-ai/internal/agents	(cached)
+ok  	cyberstrike-ai/internal/app	0.902s
+ok  	cyberstrike-ai/internal/attackchain	(cached)
+?   	cyberstrike-ai/internal/audit	[no test files]
+?   	cyberstrike-ai/internal/authctx	[no test files]
+ok  	cyberstrike-ai/internal/c2	1.969s
+ok  	cyberstrike-ai/internal/config	(cached)
+ok  	cyberstrike-ai/internal/database	(cached)
+ok  	cyberstrike-ai/internal/handler	50.307s
+ok  	cyberstrike-ai/internal/hitl	(cached)
+ok  	cyberstrike-ai/internal/knowledge	0.023s
+?   	cyberstrike-ai/internal/llm	[no test files]
+ok  	cyberstrike-ai/internal/logger	(cached)
+ok  	cyberstrike-ai/internal/mcp	0.259s
+?   	cyberstrike-ai/internal/mcp/builtin	[no test files]
+ok  	cyberstrike-ai/internal/modelmeta	(cached)
+ok  	cyberstrike-ai/internal/monitor	(cached)
+ok  	cyberstrike-ai/internal/multiagent	(cached)
+ok  	cyberstrike-ai/internal/openai	(cached)
+ok  	cyberstrike-ai/internal/processguard	(cached)
+ok  	cyberstrike-ai/internal/project	(cached)
+?   	cyberstrike-ai/internal/projectprompt	[no test files]
+ok  	cyberstrike-ai/internal/reasoning	(cached)
+ok  	cyberstrike-ai/internal/report	(cached)
+?   	cyberstrike-ai/internal/robot	[no test files]
+?   	cyberstrike-ai/internal/robot/ilink	[no test files]
+ok  	cyberstrike-ai/internal/runlease	(cached)
+ok  	cyberstrike-ai/internal/security	(cached)
+?   	cyberstrike-ai/internal/skillpackage	[no test files]
+ok  	cyberstrike-ai/internal/storage	(cached)
+ok  	cyberstrike-ai/internal/termout	(cached)
+ok  	cyberstrike-ai/internal/toolguard	(cached)
+ok  	cyberstrike-ai/internal/tooloutput	(cached)
+ok  	cyberstrike-ai/internal/typesafe	(cached)
+ok  	cyberstrike-ai/internal/update	(cached)
+ok  	cyberstrike-ai/internal/vision	(cached)
+ok  	cyberstrike-ai/internal/workflow	2.345s
+ok  	cyberstrike-ai/internal/workflow/package	(cached)

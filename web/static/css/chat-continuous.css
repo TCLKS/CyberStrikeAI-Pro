@@ -1,0 +1,8 @@
+/* Confined to the new chat switch; existing page styles are unchanged. */
+#chat-continuous-run { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+#chat-continuous-run .continuous-run-track { width: 26px; height: 16px; border-radius: 9px; background: var(--border-color, #cbd5e1); flex-shrink: 0; }
+#chat-continuous-run .continuous-run-track::after { content: ''; display: block; width: 12px; height: 12px; margin: 2px; border-radius: 50%; background: #fff; transition: transform .15s; }
+#chat-continuous-run[aria-checked="true"] .continuous-run-track { background: var(--accent-color, #3b82f6); }
+#chat-continuous-run[aria-checked="true"] .continuous-run-track::after { transform: translateX(10px); }
+#chat-continuous-run:disabled { opacity: .65; cursor: default; }
+.progress-message[data-continuous-run="true"] .progress-stage { display: none; }
