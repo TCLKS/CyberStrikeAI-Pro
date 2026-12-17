@@ -436,14 +436,6 @@ CyberStrikeAI 现已加入 [404星链计划](https://github.com/knownsec/404Star
 
 ### 社区与支持
 
-- 在 [Discord](https://discord.gg/8PjVCMu8Zw) 加入社区。
-
-<details>
-<summary><strong>企业微信群</strong></summary>
-
-<img src="./images/wecom-group-cyberstrikeai-qr.png" alt="CyberStrikeAI 企业微信群二维码" width="280">
-
-</details>
 
 ## 许可证
 
