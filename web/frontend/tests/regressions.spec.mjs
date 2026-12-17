@@ -269,7 +269,7 @@ test.describe('chat composer projects', () => {
         await expect(page).toHaveURL(new RegExp(`#/chat\\?conversation=${id}$`));
         expect(mockApi.writes().map(({ method, path, body }) => ({ method, path, body }))).toEqual([{
             method: 'POST', path: '/api/agent/stream',
-            body: { message, conversationId: '', projectId: PROJECT.id }
+            body: { message, continuousRun: false, conversationId: '', projectId: PROJECT.id }
         }]);
     });
 });
@@ -319,7 +319,7 @@ test.describe('chat composer roles', () => {
         await input.press('Enter');
         await expect(page).toHaveURL(new RegExp(`#/chat\\?conversation=${id}$`));
         expect(mockApi.calls('POST', '/api/agent/stream')[0].body).toEqual({
-            message, conversationId: '', role: '渗透测试'
+            message, continuousRun: false, conversationId: '', role: '渗透测试'
         });
         await expect(role).toContainText('渗透测试');
     });
@@ -358,7 +358,7 @@ test.describe('chat composer roles', () => {
         await input.press('Enter');
         await expect.poll(() => mockApi.calls('POST', '/api/agent/stream').length).toBe(1);
         expect(mockApi.calls('POST', '/api/agent/stream')[0].body).toEqual({
-            message, conversationId: conversation.id, role: '后渗透测试'
+            message, continuousRun: false, conversationId: conversation.id, role: '后渗透测试'
         });
 
         await expect(main.getByRole('button', { name: /发送$/ })).toBeEnabled();
@@ -370,7 +370,7 @@ test.describe('chat composer roles', () => {
         await expect.poll(() => mockApi.calls('POST', '/api/agent/stream').length).toBe(2);
         expect(mockApi.calls('POST', '/api/agent/stream')[1].body).toEqual({
             message: `${message} 再改回默认。`,
-            conversationId: conversation.id
+            continuousRun: false, conversationId: conversation.id
         });
         expect(mockApi.calls('POST', '/api/agent/stream')[1].body).not.toHaveProperty('role');
     });
@@ -448,7 +448,7 @@ test.describe('chat composer settings', () => {
         expect(mockApi.writes().map(({ path, body }) => ({ path, body }))).toEqual([{
             path: '/api/agent/stream',
             body: {
-                message, conversationId: '', aiChannelId: 'demo-primary',
+                message, continuousRun: false, conversationId: '', aiChannelId: 'demo-primary',
                 reasoning: { mode: 'on', effort: 'medium' },
                 hitl: {
                     enabled: true, mode: 'approval', reviewer: 'human', timeoutSeconds: 120,
@@ -665,7 +665,7 @@ test.describe('chat composer settings', () => {
             expect(mockApi.writes().map(({ method, path, body }) => ({ method, path, body }))).toEqual([{
                 method: 'POST', path: '/api/agent/stream',
                 body: {
-                    message, conversationId: '', aiChannelId: 'demo-backup',
+                    message, continuousRun: false, conversationId: '', aiChannelId: 'demo-backup',
                     reasoning: reasoningMode === 'off' ? { mode: 'off' } : { mode: 'on', effort: 'high' }
                 }
             }]);
@@ -822,7 +822,7 @@ test.describe('chat composer settings', () => {
         await expect(page).toHaveURL(new RegExp(`#/chat\\?conversation=${id}$`));
         expect(mockApi.writes().map(({ method, path, body }) => ({ method, path, body }))).toEqual([{
             method: 'POST', path: '/api/agent/stream',
-            body: { message, conversationId: '', aiChannelId: 'demo-backup' }
+            body: { message, continuousRun: false, conversationId: '', aiChannelId: 'demo-backup' }
         }]);
         expect(mockApi.calls('POST', '/api/agent/stream')[0].body).not.toHaveProperty('reasoning');
     });
@@ -903,7 +903,7 @@ test.describe('chat composer settings', () => {
         await expect(page).toHaveURL(new RegExp(`#/chat\\?conversation=${id}$`));
         expect(mockApi.writes().map(({ method, path, body }) => ({ method, path, body }))).toEqual([{
             method: 'POST', path: '/api/agent/stream',
-            body: { message, conversationId: '', reasoning: { mode: 'auto', effort: 'medium' } }
+            body: { message, continuousRun: false, conversationId: '', reasoning: { mode: 'auto', effort: 'medium' } }
         }]);
     });
 
@@ -956,7 +956,7 @@ test.describe('chat composer settings', () => {
         await input.press('Enter');
         await expect(page).toHaveURL(new RegExp(`#/chat\\?conversation=${id}$`));
         expect(mockApi.writes().map(({ method, path, body }) => ({ method, path, body }))).toEqual([{
-            method: 'POST', path: '/api/agent/stream', body: { message, conversationId: '', hitl }
+            method: 'POST', path: '/api/agent/stream', body: { message, continuousRun: false, conversationId: '', hitl }
         }]);
     });
 

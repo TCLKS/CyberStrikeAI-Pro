@@ -6,7 +6,11 @@ const mainModel = { provider: 'claude', base_url: 'https://main.example.test', m
 async function openAuditCard(main) {
     const section = main.locator('.settings-audit-model');
     await section.getByText('审计模型', { exact: true }).click();
-    return section.locator('.settings-probe-card');
+    const card = section.locator('.settings-probe-card');
+    await expect(card).toBeVisible();
+    // The fields mount before the sliding panel has finished opening.
+    await expect(section.locator('.semi-collapsible-transition')).toHaveCount(0);
+    return card;
 }
 
 test.describe('audit model configuration and connection test', () => {
