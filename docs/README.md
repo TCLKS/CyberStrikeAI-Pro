@@ -38,6 +38,8 @@ CyberStrikeAI documentation is organized by user journey. Start with deployment,
 - [视觉分析](zh-CN/VISION.md)
 - [WebShell 管理](zh-CN/webshell.md)
 - [C2 使用说明](zh-CN/c2.md)
+- [评估复核与交付](zh-CN/assessment-review.md)
+- [上游技能与知识吸收](zh-CN/upstream-absorption.md)
 
 ### 开发与发布
 

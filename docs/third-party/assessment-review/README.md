@@ -29,6 +29,6 @@ OWASP Web Security Testing Guide © OWASP Foundation. Creative Commons Attributi
 
 ## 数据变更与更新检查
 
-ARTEX 的知识包对部分原始描述作了截短。本次仅从固定版本 `knowledge/data/{cwe,attack,wstg}.json` 选取 `id` 和 `name` 两列，保留原名，移除描述、网址、分类和其余字段，按来源顺序分成 41 个 Markdown 页面并加中文用途说明。每页按首末编号命名，中间可能有空号。没有下载或执行来源仓库的生成脚本。
+ARTEX 的知识包对部分原始描述作了截短。PR #2 最初从固定版本 `knowledge/data/{cwe,attack,wstg}.json` 选取 `id` 和 `name` 两列，保留原名，按来源顺序分成 41 个 Markdown 页面并加中文用途说明。后续补齐（见[上游技能与知识吸收](../../zh-CN/upstream-absorption.md)）仍使用同一快照、同样 41 页和 1,795 条编号与原名，并补入上游的 `category`/`tactic`/`group`、状态、描述与原文链接；描述沿用上游截短，标有“……”的条目在快照中已截短。每页按首末编号命名，中间可能有空号。没有下载或执行来源仓库的生成脚本。
 
 复核时按固定提交的 Git blob 校验输入。比较编号与原名是否逐条一致，拒绝重复、格式异常或含可执行标记的条目。更新数据前须重新核对来源、许可、差异、总数和分组。分发这些页面时请一并保留本目录的许可与署名。
