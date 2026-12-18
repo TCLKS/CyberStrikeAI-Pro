@@ -1,59 +1,74 @@
-# 会话续接记录（HANDOFF）
+# HANDOFF: aimy-tools 独立 MCP（续接记录）
 
-## 来源会话
+最后更新：2026-12-19
+当前工作树：`F:\GitHub\CyberStrikeAI-Pro\.claude\worktrees\serene-sanderson-1b0e68`
+分支：`claude/serene-sanderson-1b0e68`（基线 `e58fdb8`，PR #3 已合并）
 
-- 会话标题：开源知识库与技能吸收增强
-- 会话 ID：`local_6ece682b-146b-40fa-b9c6-ff1501bd6126`
-- 原工作区：`F:\GitHub\CyberStrikeAI-Pro\.claude\worktrees\upbeat-lederberg-c1d284`（分支 `claude/kind-joliot-0ddbe6`）
-- 中断原因：上下文超过 262,144 tokens，后续 `/compact` 失败（API 403 maximum context length）
-- 续接工作区：`F:\GitHub\CyberStrikeAI-Pro\.claude\worktrees\optimistic-kepler-b267e2`（分支 `claude/optimistic-kepler-b267e2`，基线 `8bc6480`）
-- 原 worktree 的 251 个未提交文件已原样同步到当前 worktree；原 worktree 未改动。
+## 来源与原始任务
 
-## 原任务目标与约束
+- 原任务来自桌面版历史会话链：`local_88d02c33` → `local_cac54978` → `local_c4693008` → `local_052f72f5`，最后因超过 262,144 tokens 上下文限制中断。
+- 原始用户要求：把 aimy-skill 的所有工具等能力合并为项目内独立 MCP（类似自带 amass/exec），安装本机 Go 工具链调试测试，上传前做安全审计。
+- 安全约束（持续有效）：**上传/提交前必须审计新改动是否会给本程序引入安全漏洞。**
+- 上游只读参考：`C:\Users\DELL\AppData\Local\Temp\csai-research\aimy-full\aimy-skill-main`，MIT，commit `78bbb84a848cad882c619c0b10d0b9b113db91e2`；未执行上游 Python。
+- 本机 Go：1.27.5，`/c/Users/DELL/sdk/go1.27.5/go/bin/go`（已在 PATH）。
 
-用户要求吸收 `Prohao42/aimy-skill` 与 `BaaRai/ARTEX` 两个上游项目的知识库和技能来增强 CyberStrikeAI-Pro：
+## 架构决策
 
-- 规划与设计由助手完成；尽量不改程序代码，确实需要时可自行判断。
-- 参考桌面压缩包：`CyberStrikeAI-Pro-PR2-complete-*.zip`、`ARTEX-main.zip`、`aimy-skill-main.zip`。
-- 保留已合并 PR #2 的内容，并补齐 ChatGPT 版本遗漏的部分。
-- 上传/提交前必须审计新改动是否会给本程序引入安全漏洞。
-- 项目内持续更新本 `HANDOFF.md`。
+- `mcp-servers/aimy-tools/` 为纯 Go stdio MCP，不依赖 Python，不加载或执行上游脚本。
+- 112 个工具与上游清单对齐：98 个常规工具 + `kali` 容器 + 14 个 `kali-*` 嵌套命令。
+- Kali 外部命令默认关闭，需 `AIMY_TOOLS_ENABLE_KALI=1`（或 true/yes/on）；`kali-exec` 任意命令还需 `AIMY_TOOLS_ENABLE_KALI_EXEC=1`。
+- 文件访问限制在 `AIMY_TOOLS_FILE_ROOT`（默认进程 cwd），拒绝目录穿越与符号链接逃逸。
+- 传输限制：256 KiB 帧、嵌套深度 16、输出 2 MiB；严格 JSON 参数（禁止额外字段、重复键、尾随数据）。
+- 沿用 `aimy-review` 的 Go MCP SDK、超时和测试风格。
 
-## 已完成内容
+## 已完成文件
 
-### 原会话已落地
+实现（位于 `mcp-servers/aimy-tools/`，目前未跟踪）：
 
-- 盘点仓库结构、PR #2 已合并内容与三个压缩包；确认 PR #2 已加入评估复核角色、10 个 `review-*` 技能、41 页标准编号索引（1,795 条）和独立 `aimy-review` MCP。
-- 核对上游固定提交与许可：aimy-skill `78bbb84a848cad882c619c0b10d0b9b113db91e2`（MIT），HackSkills 同快照内目录（MIT，VillanCh）；ARTEX `9c5069c6534391fd9ee656457cd8d53c6e9aa185`（主仓库 AGPL-3.0，知识数据按各自许可）。
-- 原样导入 HackSkills 104 个技能目录到 `skills/`（共 160 个 Markdown 文件，含附属参考资料）。
-- 独立中文编写 8 个 ARTEX 设计参考技能：`evidence-gated-findings`、`source-code-audit`、`api-testing-workflow`、`patch-diff-recovery`、`third-party-code-review`、`ai-app-security-testing`、`android-app-testing`、`binary-static-reversing`。
-- 新增知识库目录与文档：
-  - `knowledge_base/漏洞挖掘方法/`（6 篇）
-  - `knowledge_base/攻击面方法论/`（3 篇）
-  - `knowledge_base/Payload 种子/`（16 篇）
-  - `knowledge_base/弱口令字典/`（5 篇）
-  - `knowledge_base/Web 字典/`（4 篇，ARTEX 原文列表，AGPL-3.0）
-- 增强 41 页 CWE / ATT&CK / WSTG 标准索引：保留 1,795 条编号与原名，补充分类、状态、描述、原文链接与截短说明。
-- 新增来源与许可说明：`docs/third-party/hack-skills/`、`docs/third-party/aimy-skill/`、`docs/third-party/artex/`、`docs/zh-CN/upstream-absorption.md`。
+- `main.go`：stdio JSON-RPC 帧与参数校验、工具注册表、`newServer`/`main`。
+- `engine.go`、`http.go`：扫描引擎、HTTP 会话、超时/限速、重定向策略、会话存储（64 个/TTL 24h）。
+- `recon.go`、`sqli.go`、`xss.go`、`injection.go`、`auth.go`、`logic.go`、`points.go`、`waf.go`、`weapon.go`、`data.go`、`miscweb.go`、`jwt.go`、`netaux.go`、`orchestration.go`：全部常规扫描、利用、编排与辅助工具。
+- `utility.go`：Kali 门控与 14 个 Kali handler、`code-audit`、`binary-scan`、`mobile-scan`、`doctor`/`list`/`manifest`。
+- 资产：`LICENSE.aimy-skill.txt`、`data/cms_vulns.json`、`payload_seeds/*.yml`、`wordlists/*.txt`。
+- `tools_test.go`：协议、注册表、MCP 会话、路径安全、扫描夹具、HTTP 扫描与编排、逻辑工具、辅助函数、Kali 门控、清单等测试。
+- `README.md`：安装、MCP 配置、环境变量、工具分组与安全边界。
 
-### 本次续接已补齐
+其他新增/修改：
 
-- 更新 `docs/third-party/assessment-review/README.md`，说明 PR #2 之后标准页补入分类/状态/描述/链接且仍为同一 1,795 条快照。
-- 更新导航与说明文档：`README.md`、`docs/README.md`、`docs/zh-CN/README.md`、`docs/zh-CN/skills-guide.md`、`docs/zh-CN/knowledge-base.md`、`docs/zh-CN/assessment-review.md`、`skills/README.md`。
-- 补充说明 `docs/third-party/hack-skills/README_CN.md` 是原样保留的上游索引副本，其相对链接沿用上游布局。
-- 重新生成 `SOURCE_SHA256SUMS.txt`（按 Git blob 计算，覆盖全部受跟踪文件，排除清单自身）。
+- `.github/workflows/aimy-tools.yml`：Linux/Windows vet、test、race（Linux）、build，固定 Action SHA，最小权限。
+- 文档链接更新：`mcp-servers/README.md`、`mcp-servers/README_CN.md`、`docs/zh-CN/mcp-federation.md`、`docs/zh-CN/README.md`、根 `README.md`、`docs/third-party/aimy-skill/README.md`。
 
-## 验证与安全审计结果
+## 验证结果（本机 Windows）
 
-- **技能**：`skills/` 共 145 个技能目录（含 10 个 `review-*`、104 个 HackSkills、8 个中文方法改写技能），名称唯一；145 个 `SKILL.md` 的 front matter 全部通过 Agent Skills 规则校验（名称/目录一致、小写连字符、描述最长 518 字符、允许字段、正文非空）。
-- **上游完整性**：HackSkills 104 目录 / 160 个 Markdown 文件与 `aimy-skill-main.zip` 逐字节一致；3 份上游许可原文与压缩包逐字节一致（SHA-256 符合已知来源记录）。
-- **标准索引**：41 页 CWE / ATT&CK / WSTG 保留 956 / 706 / 133 条编号与原名，与原 PR #2 基线逐条一致，无缺失、无新增、无重复。
-- **知识库**：新增目录篇数为 6 / 3 / 16 / 5 / 4（共 34 篇），另有 41 页标准索引增强。
-- **文档链接**：修改与新增文档（不含 `docs/third-party/hack-skills/README_CN.md` 的上游相对链接）相对链接 0 失效；新增作者文档代码围栏配对正常。
-- **安全审计**：未修改任何 Go / Python / JS 代码、依赖、配置、角色、数据库、认证或默认设置；259 个内容改动文件全部为 `.md` / `.txt`，无符号链接、隐藏文件、脚本或二进制；全部为 UTF-8，无异常控制字符。命中的 `<script`、`javascript:`、`onerror=`、`ignore previous instructions` 等均位于 XSS / 提示注入示例或载荷数据中，属于预期参考资料；已在吸收指南中写明不可信数据边界。
-- **测试环境**：当前环境未安装 Go 工具链（且无 Docker/WSL），未运行 `go test ./...`；本次无代码改动，已用等价脚本完成技能 front matter、编号集合、文件类型、链接与内容扫描。
+在 worktree 根目录执行并通过（已先运行 `gofmt -w mcp-servers/aimy-tools/*.go`）：
 
-## 状态
+```sh
+go vet -mod=readonly ./mcp-servers/aimy-tools/...
+go test -mod=readonly -count=1 ./mcp-servers/aimy-tools/...   # ok，约 2.1s
+go build -mod=readonly -trimpath ./mcp-servers/aimy-tools/...  # ALL_OK
+```
 
-- 任务已完成；改动已提交到当前分支（见本分支最新提交），未推送到远端。
-- 后续可从 `git log -1 --stat`、`docs/zh-CN/upstream-absorption.md` 与 `docs/third-party/` 了解本次吸收范围与许可。
+- Windows 无 gcc，`go test -race` 无法本地运行；由 CI 的 Linux job 覆盖。
+- 未在真实 Kali 环境运行外部 Kali 命令（仅测试 gating 与 `kali-exec` 的 `echo aimy-ok`）；多数扫描器用 httptest 夹具验证。
+- 测试覆盖点包括：`TestOrchestrationHTTP`（quickscan/autohunt）、`TestLogicToolsHTTP`（bizlogic、bizlogic-v2、race、workflow-trace、deviation、constraint、verify、chain-sqli-lfi、chain-ssrf-lfi）。
+
+## 安全审计（上传前）
+
+已完成人工审计并修复：
+
+1. **Kali 参数选项注入**：收紧正则，禁止 `target`、`param`、`dbms`、`wordlist`、`extensions`、`module`、`user` 等参数以 `-` 开头（原可向外部工具注入选项）。
+2. **抓包接口选项注入**：`capture_iface` 禁止以 `-` 开头。
+3. **移动端归档内存/解压**：`mobile-scan` 增加 512 MiB 文件上限；归档内读取仍限制 2 MiB/条目、最多 50,000 条目。
+4. 路径约束：`readSafeFile`/`writeSafeFile` 经 `resolveSafePath` 解析符号链接并检查 root；目录遍历读取使用 `readSafeFile`，符号链接逃逸会被跳过/拒绝。
+5. 代理捕获：仅绑定回环地址、默认 15s/最长 120s、最多 500 条；URL userinfo、敏感 query/header/body 字段脱敏；只转发非 hop-by-hop 头。
+6. Kali 外部执行：默认禁用；`runKaliCommand` 直接传 argv 不经 shell，超时 5–300s，stdout/stderr 有界；`kali-exec` 明确作为高风险入口并需双重开关。
+7. `capture` 过滤表达式正则禁止 shell 元字符且直接 exec；AWS CLI 环境变量值由受限字符集正则提取。
+8. 审计中确认 `proxyForwardPlain` 限制请求/响应体 1 MiB/2 MiB；HTTP 客户端限制超时、重定向次数与 scheme。CONNECT 隧道为回环本地代理用途，隧道随客户端关闭结束。
+
+审计后已重新通过 gofmt、vet、全量测试与 build。
+
+## 待办/注意
+
+- 尚未 `git add` / `git commit` / 推送或创建 PR；`mcp-servers/aimy-tools/`、`.github/workflows/aimy-tools.yml` 与 worktree 根目录的本地编译产物 `aimy-tools.exe` 仍为未跟踪文件。提交前应排除或删除 `aimy-tools.exe`。
+- 修改的文档文件均为未提交状态，请与实现一并审查后提交。
+- 用户原要求“上传前做安全审计”已完成人工审计；若团队流程要求独立 `/security-review`，可在暂存后执行。

@@ -20,9 +20,11 @@
 
 PR #2 已吸收的 `engine/contract.py`、`tools/output.py`、`tools/reporter.py`、`bench/README.md`、`docs/report_writing.md` 结果语义仍保留在复核技能与 `aimy-review` 中，本目录不重复记录。
 
+PR #3 之后新增的 [aimy-tools](../../../mcp-servers/aimy-tools/README.md) 以 Go 独立复刻上游 98 个常规命令及 14 个 Kali 嵌套命令，并随附上游 `payload_seeds/`、`wordlists/` 与 `data/cms_vulns.json` 资产及 MIT 许可文本 `LICENSE.aimy-skill.txt`。它不引入 Python 运行时，Kali 命令默认关闭。
+
 ## 未吸收内容
 
-- Python CLI、`tools/`、`engine/`、`cli/`、`tests/`、`bench/`、`aimy_mcp/` 运行时代码：不引入任何上游执行依赖或 MCP 实现。
+- 上游 Python CLI、`tools/`、`engine/`、`cli/`、`tests/`、`bench/`、`aimy_mcp/` 运行时代码：不引入任何上游执行依赖，亦不直接运行上游脚本；`aimy-tools` 为独立 Go 实现。
 - `data/cms_map.json`、`data/fingerprint.json`（主机级历史快照）与 `data/tools.json`（上游命令清单）：使用价值有限或与上游 CLI 绑定。
 - 上游网页构建产物、站点脚本与图片。
 

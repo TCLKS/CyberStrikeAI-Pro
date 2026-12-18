@@ -65,7 +65,7 @@ external_mcp:
 
 ## stdio
 
-需要处理脱敏的评估数据时，可以接入 [aimy-review](../../mcp-servers/aimy-review/README.md)。它以独立进程提供五项统计与复核工具，无需另开端口。
+需要处理脱敏的评估数据时，可以接入 [aimy-review](../../mcp-servers/aimy-review/README.md)。它以独立进程提供五项统计与复核工具，无需另开端口。需要 aimy-skill 的扫描与利用命令时，可接入 [aimy-tools](../../mcp-servers/aimy-tools/README.md)；它不依赖 Python，Kali 外部命令默认关闭，需用 `AIMY_TOOLS_ENABLE_KALI` 显式开启。
 
 stdio MCP 适合本机命令启动的工具服务。
 
