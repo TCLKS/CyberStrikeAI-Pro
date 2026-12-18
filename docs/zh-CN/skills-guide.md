@@ -4,6 +4,8 @@ Skills 用于给 Agent 提供可按需加载的专题能力、流程说明、模
 
 [评估复核与交付](assessment-review.md) 提供 10 个 `review-` 技能和使用示例，可用于处理已脱敏的评估材料。
 
+[上游技能与知识吸收](upstream-absorption.md) 补充了从 aimy-skill 引入的 104 个 HackSkills 技能（入口为 `hack`）和 8 个独立中文改写的 ARTEX 方法技能；它们与现有技能遵循相同的 `SKILL.md` 校验与渐进式加载规则。
+
 ## 目录结构
 
 默认目录：
