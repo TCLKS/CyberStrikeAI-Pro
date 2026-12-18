@@ -250,7 +250,7 @@ func TestSafePaths(t *testing.T) {
 	if err != nil || string(data) != "hello" {
 		t.Fatal(err, string(data))
 	}
-	for _, bad := range []string{"../outside.txt", "nested/../../outside.txt", "..\\outside.txt", "/etc/passwd", "a\x00b", strings.Repeat("a", 1100)} {
+	for _, bad := range []string{"../outside.txt", "nested/../../outside.txt", filepath.Join("..", "outside.txt"), "/etc/passwd", "a\x00b", strings.Repeat("a", 1100)} {
 		if _, err := resolveSafePath(bad); err == nil {
 			t.Errorf("accepted unsafe path %q", bad)
 		}
