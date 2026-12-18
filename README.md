@@ -118,7 +118,7 @@ CyberStrikeAI-Pro 是面向授权安全评估的开源平台。团队可以在�
 - ⏱️ **弹性工具执行**：阻塞型 MCP/工具调用交给后台进程执行，智能体只在限定时间内等待；支持通过 `execution_id` 分次等待、主动取消、按服务器熔断、限制并发和控制输出大小。
 - 🎯 **智能体技能**：遵循标准 Skill 目录结构，支持渐进式按需加载。
 - 📚 **知识库**：组合查询改写、向量检索、精排和结果后处理能力。
-- 📋 **[评估复核与交付](docs/zh-CN/assessment-review.md)** 提供 10 个技能、19 篇中文指南和 1,795 条标准编号索引。选择同名角色即可整理脱敏材料，按需接入独立的 [aimy-review MCP](mcp-servers/aimy-review/README.md) 核算覆盖率、质量指标与版本差异。
+- 📋 **[评估复核与交付](docs/zh-CN/assessment-review.md)** 提供 10 个技能、19 篇中文指南和 1,795 条标准编号索引。选择同名角色即可整理脱敏材料，按需接入独立的 [aimy-review MCP](mcp-servers/aimy-review/README.md) 核算覆盖率、质量指标与版本差异；需要执行 aimy-skill 的扫描与利用命令时，可接入 Go 实现的 [aimy-tools MCP](mcp-servers/aimy-tools/README.md)。
 - 🧩 **[上游技能与知识吸收](docs/zh-CN/upstream-absorption.md)** 在 PR #2 之后补充 HackSkills 104 个技能、8 个中文方法改写技能，以及漏洞挖掘、攻击面、Payload、弱口令、Web 字典和增强版标准编号索引；不修改主程序代码。
 - 🖼️ **视觉分析**：使用独立视觉模型分析截图、验证码和 UI，对话中仅保留文字摘要。
 
