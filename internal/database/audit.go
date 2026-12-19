@@ -26,6 +26,19 @@ type AuditLog struct {
 	Detail            map[string]interface{} `json:"detail,omitempty"`
 }
 
+// AuditExportLimit is the maximum for an export. HTTP list pages have a
+// separate, smaller cap in auditPaginationFromQuery.
+const AuditExportLimit = 5000
+
+// Normalize the zone with SQLite, but compare the original fractional digits.
+// strftime('%s') drops them, and %f rounds to milliseconds. Strip the fraction
+// before timezone conversion to avoid rounding 59.999999999 into the next minute.
+const auditTimeLayout = "2006-01-02T15:04:05.000000000"
+const auditCreatedAtUTC = `(CASE WHEN substr(created_at, 20, 1) = '.' THEN
+    strftime('%Y-%m-%dT%H:%M:%S', substr(created_at, 1, 19) || ltrim(substr(created_at, 21), '0123456789'))
+    || '.' || substr(substr(created_at, 21, length(created_at) - 20 - length(ltrim(substr(created_at, 21), '0123456789'))) || '000000000', 1, 9)
+    ELSE strftime('%Y-%m-%dT%H:%M:%S', created_at) || '.000000000' END)`
+
 // ListAuditLogsFilter query parameters.
 type ListAuditLogsFilter struct {
 	Actor         string
@@ -79,12 +92,12 @@ func buildAuditLogsWhere(filter ListAuditLogsFilter) (string, []interface{}) {
 		args = append(args, relatedUserID, `%"user_id":"`+relatedUserID+`"%`, `%"userId":"`+relatedUserID+`"%`)
 	}
 	if filter.Since != nil {
-		conditions = append(conditions, sqliteEpochGE("created_at", ">="))
-		args = append(args, formatSQLiteUTC(*filter.Since))
+		conditions = append(conditions, auditCreatedAtUTC+" >= ?")
+		args = append(args, filter.Since.UTC().Format(auditTimeLayout))
 	}
 	if filter.Until != nil {
-		conditions = append(conditions, sqliteEpochGE("created_at", "<="))
-		args = append(args, formatSQLiteUTC(*filter.Until))
+		conditions = append(conditions, auditCreatedAtUTC+" <= ?")
+		args = append(args, filter.Until.UTC().Format(auditTimeLayout))
 	}
 	if q := strings.TrimSpace(filter.Query); q != "" {
 		like := "%" + q + "%"
@@ -171,12 +184,18 @@ func (db *DB) CountAuditLogs(filter ListAuditLogsFilter) (int64, error) {
 func (db *DB) ListAuditLogs(filter ListAuditLogsFilter) ([]*AuditLog, error) {
 	where, args := buildAuditLogsWhere(filter)
 	limit := filter.Limit
-	if limit <= 0 || limit > 500 {
+	if limit <= 0 || limit > AuditExportLimit {
 		limit = 50
 	}
 	offset := filter.Offset
 	if offset < 0 {
 		offset = 0
+	}
+	// Keep the indexed sort on ordinary list and export requests. Range
+	// queries also have to order legacy rows with different time zones.
+	orderBy := "created_at"
+	if filter.Since != nil || filter.Until != nil {
+		orderBy = auditCreatedAtUTC
 	}
 	query := `
 		SELECT id, created_at, level, category, action, result, actor,
@@ -184,7 +203,7 @@ func (db *DB) ListAuditLogs(filter ListAuditLogsFilter) ([]*AuditLog, error) {
 			COALESCE(resource_type, ''), COALESCE(resource_id, ''), message, COALESCE(detail_json, '')
 		FROM audit_logs
 		WHERE ` + where + `
-		ORDER BY created_at DESC
+		ORDER BY ` + orderBy + ` DESC, id DESC
 		LIMIT ? OFFSET ?
 	`
 	args = append(args, limit, offset)

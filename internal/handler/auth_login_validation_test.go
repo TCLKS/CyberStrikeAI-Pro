@@ -34,7 +34,17 @@ func TestLoginRejectsMissingAndLongUsernameBeforeAuthentication(t *testing.T) {
 }
 
 func TestAuthSessionResponsesIncludeAppVersion(t *testing.T) {
-	const version = "v9.8.7-test"
+	t.Chdir("../..")
+	sample, err := config.FileVersion("config.example.yaml")
+	if err != nil || sample == "" {
+		t.Fatalf("missing shipped version: %v", err)
+	}
+	t.Run("configured", func(t *testing.T) { checkAuthVersion(t, "v9.8.7-test", "v9.8.7-test") })
+	t.Run("omitted", func(t *testing.T) { checkAuthVersion(t, "", sample) })
+}
+
+func checkAuthVersion(t *testing.T, configured, version string) {
+	t.Helper()
 	logger := zap.NewNop()
 	db, err := database.NewDB(filepath.Join(t.TempDir(), "auth.db"), logger)
 	if err != nil {
@@ -47,7 +57,7 @@ func TestAuthSessionResponsesIncludeAppVersion(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	h := NewAuthHandler(manager, &config.Config{Version: version}, "", logger)
+	h := NewAuthHandler(manager, &config.Config{Version: configured}, "", logger)
 	r := gin.New()
 	r.POST("/api/auth/login", h.Login)
 	r.GET("/api/auth/validate", security.AuthMiddleware(manager), h.Validate)

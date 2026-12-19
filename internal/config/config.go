@@ -1692,6 +1692,18 @@ func LoadUpdateRepo(path string) (string, error) {
 	return strings.TrimSpace(thin.Update.Repo), nil
 }
 
+// DisplayVersion uses the shipped release when the live configuration omits
+// version. Call at startup, without rewriting the operator's configuration.
+func DisplayVersion(configured string) string {
+	if version := strings.TrimSpace(configured); version != "" {
+		return version
+	}
+	if version, err := FileVersion("config.example.yaml"); err == nil && version != "" {
+		return version
+	}
+	return "unknown"
+}
+
 // FileVersion 读一个配置文件形态 YAML 的顶层 version 字段。仓库里的 config.example.yaml
 // 载着这份代码对应的发布版本（上游随 release 提交一起改），一键更新用它把"当前跑的是什么
 // 版本"同步进运维者的 config.yaml。文件或字段不存在 = 未知，不是错误。

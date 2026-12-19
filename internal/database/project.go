@@ -2,6 +2,7 @@ package database
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"regexp"
 	"strings"
@@ -470,8 +471,21 @@ func (db *DB) ListProjectFacts(projectID string, filter ProjectFactListFilter, l
 	return scanProjectFacts(rows)
 }
 
+// factStore runs the same queries on the database or a single transaction.
+type factSQL interface {
+	Query(string, ...any) (*sql.Rows, error)
+	QueryRow(string, ...any) *sql.Row
+	Exec(string, ...any) (sql.Result, error)
+}
+
+type factStore struct{ factSQL }
+
 // GetProjectFactByKey 按 key 获取事实。
 func (db *DB) GetProjectFactByKey(projectID, factKey string) (*ProjectFact, error) {
+	return factStore{db}.GetProjectFactByKey(projectID, factKey)
+}
+
+func (db factStore) GetProjectFactByKey(projectID, factKey string) (*ProjectFact, error) {
 	row := db.QueryRow(
 		`SELECT id, project_id, fact_key, category, summary, COALESCE(body,''), confidence,
 			COALESCE(source_conversation_id,''), COALESCE(source_message_id,''), pinned,
@@ -503,11 +517,18 @@ func mergeFactBodyOnUpdate(incoming, existing string) string {
 
 // UpsertProjectFact 创建或更新事实（按 project_id + fact_key）。
 func (db *DB) UpsertProjectFact(f *ProjectFact) (*ProjectFact, error) {
+	return factStore{db}.UpsertProjectFact(f)
+}
+
+func (db factStore) UpsertProjectFact(f *ProjectFact) (*ProjectFact, error) {
 	keyErr := ValidateFactKey(f.FactKey)
 	if keyErr != nil && (f.ID == "" || ValidateFactKey(strings.TrimSpace(f.FactKey)) != nil) {
 		return nil, keyErr
 	}
 	existing, err := db.GetProjectFactByKey(f.ProjectID, f.FactKey)
+	if err != nil && err != errFactNotFound {
+		return nil, err
+	}
 	// Older versions accepted and stored padded keys. Preserve their exact
 	// identity when editing a loaded record, without allowing new padded keys
 	// or silently renaming historical evidence and its relationship references.
@@ -569,6 +590,63 @@ func (db *DB) UpsertProjectFact(f *ProjectFact) (*ProjectFact, error) {
 		return nil, fmt.Errorf("创建事实失败: %w", err)
 	}
 	return f, nil
+}
+
+// SaveProjectFact commits the fact, key references, incoming edges and rendered
+// body together. A nil links slice preserves existing edges, an empty one clears them.
+func (db *DB) SaveProjectFact(f *ProjectFact, oldKey string, links []ProjectFactEdgeFromInput,
+	renderBody func(string, []*ProjectFactEdge) string) (*ProjectFact, error) {
+	tx, err := db.Begin()
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	store := factStore{tx}
+	if oldKey != "" && oldKey != f.FactKey {
+		if err := ValidateFactKey(f.FactKey); err != nil {
+			return nil, err
+		}
+		// Rename by ID, never upsert over a different fact with the requested key.
+		res, err := tx.Exec("UPDATE project_facts SET fact_key = ? WHERE id = ? AND project_id = ? AND fact_key = ?", f.FactKey, f.ID, f.ProjectID, oldKey)
+		if err != nil {
+			return nil, err
+		}
+		if n, err := res.RowsAffected(); err != nil || n != 1 {
+			return nil, errFactNotFound
+		}
+		if err := store.RenameProjectFactKeyEdges(f.ProjectID, oldKey, f.FactKey); err != nil {
+			return nil, err
+		}
+	}
+	saved, err := store.UpsertProjectFact(f)
+	if err != nil {
+		return nil, err
+	}
+	if links != nil {
+		if err := store.ReplaceIncomingProjectFactEdges(f.ProjectID, saved.FactKey, links); err != nil {
+			return nil, err
+		}
+		edges, err := store.ListIncomingProjectFactEdges(f.ProjectID, saved.FactKey)
+		if err != nil {
+			return nil, err
+		}
+		if renderBody != nil {
+			body := renderBody(saved.Body, edges)
+			if body != saved.Body {
+				if _, err := tx.Exec("UPDATE project_facts SET body = ? WHERE id = ?", body, saved.ID); err != nil {
+					return nil, err
+				}
+			}
+		}
+	}
+	result, err := store.GetProjectFactByKey(f.ProjectID, saved.FactKey)
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
 // DeprecateProjectFact 将事实标记为 deprecated（关联边同步 deprecated）。
@@ -637,6 +715,8 @@ func scanProjectFacts(rows *sql.Rows) ([]*ProjectFact, error) {
 	return out, rows.Err()
 }
 
+var errFactNotFound = errors.New("事实不存在")
+
 func scanProjectFactRow(row *sql.Row) (*ProjectFact, error) {
 	var f ProjectFact
 	var pinned int
@@ -648,7 +728,7 @@ func scanProjectFactRow(row *sql.Row) (*ProjectFact, error) {
 	)
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return nil, fmt.Errorf("事实不存在")
+			return nil, errFactNotFound
 		}
 		return nil, err
 	}

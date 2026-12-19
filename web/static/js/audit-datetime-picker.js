@@ -39,6 +39,12 @@
 
     function parseStorage(value) {
         if (!value) return null;
+        // Presets carry the exact instant, including the offset during a DST overlap.
+        if (value.endsWith('Z')) {
+            var date = new Date(value);
+            if (Number.isNaN(date.getTime())) return null;
+            return { y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate(), h: date.getHours(), mi: date.getMinutes() };
+        }
         var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(value).trim());
         if (!m) return null;
         return { y: +m[1], m: +m[2], d: +m[3], h: +m[4], mi: +m[5] };
@@ -415,14 +421,7 @@
         setValue: function (inputId, dateObj) {
             if (!dateObj || Number.isNaN(dateObj.getTime())) return;
             var fieldId = inputId === 'audit-filter-since' ? 'audit-filter-since-field' : 'audit-filter-until-field';
-            var p = {
-                y: dateObj.getFullYear(),
-                m: dateObj.getMonth() + 1,
-                d: dateObj.getDate(),
-                h: dateObj.getHours(),
-                mi: dateObj.getMinutes()
-            };
-            applyValue(fieldId, partsToStorage(p));
+            applyValue(fieldId, dateObj.toISOString());
         },
         clearAll: function () {
             applyValue('audit-filter-since-field', '');

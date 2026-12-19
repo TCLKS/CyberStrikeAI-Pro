@@ -37,7 +37,7 @@ func (h *AuditHandler) Meta(c *gin.Context) {
 		"retention_days":    retentionDays,
 		"default_page_size": 20,
 		"max_page_size":     100,
-		"max_export":        5000,
+		"max_export":        database.AuditExportLimit,
 	})
 }
 
@@ -132,7 +132,7 @@ func (h *AuditHandler) ExportLogs(c *gin.Context) {
 		return
 	}
 	filter := auditFilterForAccess(c, auditFilterFromQuery(c))
-	filter.Limit = 5000
+	filter.Limit = database.AuditExportLimit
 	filter.Offset = 0
 
 	logs, err := h.db.ListAuditLogs(filter)

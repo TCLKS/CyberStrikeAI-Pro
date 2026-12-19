@@ -1534,9 +1534,7 @@ func registerFrontendRoutes(router *gin.Engine, version string) {
 	// Preserve the existing template UI, including its navigation and layout.
 	router.Static("/static", "./web/static")
 	router.LoadHTMLGlob("web/templates/*")
-	if version == "" {
-		version = "v1.0.0"
-	}
+	version = config.DisplayVersion(version)
 	router.GET("/", func(c *gin.Context) {
 		c.Header("Cache-Control", "no-cache")
 		c.HTML(http.StatusOK, "index.html", gin.H{"Version": version})
