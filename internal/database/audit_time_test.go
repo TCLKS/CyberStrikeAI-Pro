@@ -10,24 +10,38 @@ import (
 	"go.uber.org/zap"
 )
 
-func TestBuildAuditLogsWhere_timeFilterSQL(t *testing.T) {
-	since := time.Date(2026, 6, 16, 17, 2, 0, 0, time.UTC)
-	until := time.Date(2026, 6, 17, 3, 3, 0, 0, time.UTC)
-	where, args := buildAuditLogsWhere(ListAuditLogsFilter{Since: &since, Until: &until})
-	if !strings.Contains(where, "strftime('%s', created_at) >=") {
-		t.Fatalf("expected epoch comparison for since, got %q", where)
+func TestAuditTimeRangeIncludesExactBoundaries(t *testing.T) {
+	db, err := NewDB(filepath.Join(t.TempDir(), "audit.db"), zap.NewNop())
+	if err != nil {
+		t.Fatal(err)
 	}
-	if !strings.Contains(where, "strftime('%s', created_at) <=") {
-		t.Fatalf("expected epoch comparison for until, got %q", where)
-	}
-	if len(args) != 2 {
-		t.Fatalf("expected 2 time args, got %d", len(args))
-	}
-	for i, arg := range args {
-		s, ok := arg.(string)
-		if !ok || s == "" {
-			t.Fatalf("arg %d: want non-empty UTC RFC3339 string, got %v", i, arg)
+	defer db.Close()
+	start := time.Date(2026, 6, 16, 17, 2, 0, 0, time.UTC)
+	since, until := start.Add(400*time.Millisecond), start.Add(600*time.Millisecond)
+	for id, at := range map[string]time.Time{
+		"before": since.Add(-1), "lower": since, "inside": start.Add(500 * time.Millisecond),
+		"upper": until, "after": until.Add(1), "end": start.Add(time.Second - 1),
+	} {
+		if err := db.AppendAuditLog(&AuditLog{ID: id, CreatedAt: at}); err != nil {
+			t.Fatal(err)
 		}
+	}
+	// Legacy rows used a space separator and a local zone offset.
+	if _, err := db.Exec("UPDATE audit_logs SET created_at=? WHERE id='inside'", "2026-06-17 01:02:00.500+08:00"); err != nil {
+		t.Fatal(err)
+	}
+	filter := ListAuditLogsFilter{Since: &since, Until: &until}
+	count, err := db.CountAuditLogs(filter)
+	if err != nil || count != 3 {
+		t.Fatalf("count %d, err %v", count, err)
+	}
+	rows, err := db.ListAuditLogs(filter)
+	if err != nil || len(rows) != 3 || rows[0].ID != "upper" || rows[1].ID != "inside" || rows[2].ID != "lower" {
+		t.Fatalf("unexpected results %v, err %v", rows, err)
+	}
+	next := start.Add(time.Second)
+	if n, err := db.CountAuditLogs(ListAuditLogsFilter{Since: &next}); err != nil || n != 0 {
+		t.Fatalf("rounded into next second: %d, %v", n, err)
 	}
 }
 

@@ -59,8 +59,13 @@ func (h *ProjectHandler) CreateProject(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
+	name := strings.TrimSpace(req.Name)
+	if name == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "项目名称不能为空"})
+		return
+	}
 	p := &database.Project{
-		Name:        strings.TrimSpace(req.Name),
+		Name:        name,
 		Description: clampProjectDescription(req.Description),
 		ScopeJSON:   req.ScopeJSON,
 		Status:      strings.TrimSpace(req.Status),
@@ -302,22 +307,18 @@ type factWithLinksResponse struct {
 	LinkCounts    *project.LinkCounts         `json:"link_counts,omitempty"`
 }
 
-func (h *ProjectHandler) applyFactLinksAfterUpsert(projectID string, fact *database.ProjectFact, links []factLinkRequest, linksText *string, explicitLinks, parseBody bool) error {
-	if explicitLinks {
+func (h *ProjectHandler) saveFact(f *database.ProjectFact, oldKey string, links []factLinkRequest, linksText *string, parseBody bool) (*database.ProjectFact, error) {
+	var incoming []database.ProjectFactEdgeFromInput
+	if links != nil || linksText != nil {
 		parsed, err := factLinksFromRequest(links, linksText)
 		if err != nil {
-			return err
+			return nil, err
 		}
-		return project.PersistFactLinksFromParsed(h.db, projectID, fact.FactKey, fact.SourceConversationID, parsed, true)
+		incoming = parsed.Incoming
+	} else if parseBody {
+		incoming = project.ParseLinksFromBody(f.Body)
 	}
-	if parseBody {
-		inputs := project.ParseLinksFromBody(fact.Body)
-		if inputs == nil {
-			return nil
-		}
-		return project.PersistFactIncomingLinks(h.db, projectID, fact.FactKey, inputs, true)
-	}
-	return nil
+	return h.db.SaveProjectFact(f, oldKey, incoming, project.SyncBodyLinksSection)
 }
 
 func (h *ProjectHandler) factResponseWithLinks(projectID string, f *database.ProjectFact, includeLinks bool) interface{} {
@@ -447,17 +448,11 @@ func (h *ProjectHandler) CreateFact(c *gin.Context) {
 		Pinned:                 req.Pinned,
 		RelatedVulnerabilityID: req.RelatedVulnerabilityID,
 	}
-	created, err := h.db.UpsertProjectFact(f)
+	created, err := h.saveFact(f, "", req.Links, req.LinksText, true)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	explicitLinks := req.Links != nil || req.LinksText != nil
-	if err := h.applyFactLinksAfterUpsert(projectID, created, req.Links, req.LinksText, explicitLinks, !explicitLinks); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-	created, _ = h.db.GetProjectFactByKey(projectID, created.FactKey)
 	c.JSON(http.StatusOK, h.factResponseWithLinks(projectID, created, true))
 }
 
@@ -508,33 +503,15 @@ func (h *ProjectHandler) UpdateFact(c *gin.Context) {
 	if req.RelatedVulnerabilityID != nil {
 		existing.RelatedVulnerabilityID = *req.RelatedVulnerabilityID
 	}
-	updated, err := h.db.UpsertProjectFact(existing)
+	var links []factLinkRequest
+	if req.Links != nil {
+		links = *req.Links
+	}
+	updated, err := h.saveFact(existing, oldFactKey, links, req.LinksText, req.ClearBody || req.Body != nil)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	if oldFactKey != updated.FactKey {
-		if err := h.db.RenameProjectFactKeyEdges(projectID, oldFactKey, updated.FactKey); err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-			return
-		}
-	}
-	if req.Links != nil || req.LinksText != nil {
-		var links []factLinkRequest
-		if req.Links != nil {
-			links = *req.Links
-		}
-		if err := h.applyFactLinksAfterUpsert(projectID, updated, links, req.LinksText, true, false); err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-			return
-		}
-	} else if req.ClearBody || req.Body != nil {
-		if err := h.applyFactLinksAfterUpsert(projectID, updated, nil, nil, false, true); err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-			return
-		}
-	}
-	updated, _ = h.db.GetProjectFactByKey(projectID, updated.FactKey)
 	c.JSON(http.StatusOK, h.factResponseWithLinks(projectID, updated, true))
 }
 

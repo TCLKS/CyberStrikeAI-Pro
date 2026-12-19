@@ -233,14 +233,15 @@ func (c *sdkClient) ListTools(ctx context.Context) ([]Tool, error) {
 	if c.session == nil {
 		return nil, fmt.Errorf("未连接")
 	}
-	res, err := c.session.ListTools(ctx, nil)
-	if err != nil {
-		return nil, err
+	// The SDK iterator follows nextCursor and propagates failures on later pages.
+	var tools []*mcp.Tool
+	for tool, err := range c.session.Tools(ctx, nil) {
+		if err != nil {
+			return nil, err
+		}
+		tools = append(tools, tool)
 	}
-	if res == nil {
-		return nil, nil
-	}
-	return sdkToolsToOur(res.Tools), nil
+	return sdkToolsToOur(tools), nil
 }
 
 func (c *sdkClient) CallTool(ctx context.Context, name string, args map[string]interface{}) (*ToolResult, error) {
@@ -307,13 +308,24 @@ func sdkCallToolResultToOurs(res *mcp.CallToolResult) *ToolResult {
 	if res == nil {
 		return &ToolResult{Content: []Content{}}
 	}
-	content := sdkContentToOurs(res.Content)
 	blocked, _ := res.Meta[toolGuardBlockedMetaKey].(bool)
-	return &ToolResult{
-		Content: content,
+	result := &ToolResult{
+		Content: sdkContentToOurs(res.Content),
 		IsError: res.IsError,
 		Blocked: blocked,
 	}
+	// Many servers send the same data twice. Only render JSON when there is
+	// no text representation, keeping explicit error messages intact.
+	if res.StructuredContent != nil && ToolResultPlainText(result) == "" {
+		data, err := json.Marshal(res.StructuredContent)
+		if err != nil {
+			result.IsError = true
+			result.Content = []Content{{Type: "text", Text: fmt.Sprintf("无法编码结构化结果: %v", err)}}
+		} else {
+			result.Content = []Content{{Type: "text", Text: string(data)}}
+		}
+	}
+	return result
 }
 
 func sdkContentToOurs(list []mcp.Content) []Content {

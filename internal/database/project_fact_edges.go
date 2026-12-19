@@ -133,6 +133,10 @@ func (db *DB) ListOutgoingProjectFactEdges(projectID, sourceFactKey string) ([]*
 
 // ListIncomingProjectFactEdges 列出某事实的全部入边。
 func (db *DB) ListIncomingProjectFactEdges(projectID, targetFactKey string) ([]*ProjectFactEdge, error) {
+	return factStore{db}.ListIncomingProjectFactEdges(projectID, targetFactKey)
+}
+
+func (db factStore) ListIncomingProjectFactEdges(projectID, targetFactKey string) ([]*ProjectFactEdge, error) {
 	rows, err := db.Query(
 		`SELECT id, project_id, source_fact_key, target_fact_key, edge_type, confidence,
 		        COALESCE(source_conversation_id,''), created_at, updated_at
@@ -185,7 +189,7 @@ func (db *DB) ReplaceOutgoingProjectFactEdges(projectID, sourceFactKey, sourceCo
 			CreatedAt:            time.Now(),
 			UpdatedAt:            time.Now(),
 		}
-		if err := db.insertProjectFactEdge(edge); err != nil {
+		if err := (factStore{db}).insertProjectFactEdge(edge); err != nil {
 			return err
 		}
 	}
@@ -194,6 +198,10 @@ func (db *DB) ReplaceOutgoingProjectFactEdges(projectID, sourceFactKey, sourceCo
 
 // ReplaceIncomingProjectFactEdges 替换某事实的全部入边（From 为来源 fact_key）。
 func (db *DB) ReplaceIncomingProjectFactEdges(projectID, targetFactKey string, inputs []ProjectFactEdgeFromInput) error {
+	return factStore{db}.ReplaceIncomingProjectFactEdges(projectID, targetFactKey, inputs)
+}
+
+func (db factStore) ReplaceIncomingProjectFactEdges(projectID, targetFactKey string, inputs []ProjectFactEdgeFromInput) error {
 	targetFactKey = strings.TrimSpace(targetFactKey)
 	if targetFactKey == "" {
 		return fmt.Errorf("target_fact_key 不能为空")
@@ -219,8 +227,10 @@ func (db *DB) ReplaceIncomingProjectFactEdges(projectID, targetFactKey string, i
 			return err
 		}
 		sourceConversationID := ""
-		if srcFact, err := db.GetProjectFactByKey(projectID, source); err == nil && srcFact != nil {
+		if srcFact, err := db.GetProjectFactByKey(projectID, source); err == nil {
 			sourceConversationID = srcFact.SourceConversationID
+		} else if err != errFactNotFound {
+			return err
 		}
 		edge := &ProjectFactEdge{
 			ID:                   uuid.New().String(),
@@ -331,7 +341,7 @@ func (db *DB) DeleteProjectFactEdge(edgeID string) error {
 	return nil
 }
 
-func (db *DB) insertProjectFactEdge(e *ProjectFactEdge) error {
+func (db factStore) insertProjectFactEdge(e *ProjectFactEdge) error {
 	_, err := db.Exec(
 		`INSERT INTO project_fact_edges (
 			id, project_id, source_fact_key, target_fact_key, edge_type, confidence,
@@ -348,6 +358,10 @@ func (db *DB) insertProjectFactEdge(e *ProjectFactEdge) error {
 
 // RenameProjectFactKeyEdges 事实 key 变更时同步边上的引用。
 func (db *DB) RenameProjectFactKeyEdges(projectID, oldKey, newKey string) error {
+	return factStore{db}.RenameProjectFactKeyEdges(projectID, oldKey, newKey)
+}
+
+func (db factStore) RenameProjectFactKeyEdges(projectID, oldKey, newKey string) error {
 	oldKey = strings.TrimSpace(oldKey)
 	newKey = strings.TrimSpace(newKey)
 	if oldKey == "" || newKey == "" || oldKey == newKey {

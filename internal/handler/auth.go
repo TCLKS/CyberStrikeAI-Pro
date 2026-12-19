@@ -19,6 +19,7 @@ type AuthHandler struct {
 	manager    *security.AuthManager
 	config     *config.Config
 	configPath string
+	appVersion string
 	logger     *zap.Logger
 	audit      *audit.Service
 }
@@ -34,6 +35,7 @@ func NewAuthHandler(manager *security.AuthManager, cfg *config.Config, configPat
 		manager:    manager,
 		config:     cfg,
 		configPath: configPath,
+		appVersion: config.DisplayVersion(cfg.Version),
 		logger:     logger,
 	}
 }
@@ -96,7 +98,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		"token":               token,
 		"expires_at":          expiresAt.UTC().Format(time.RFC3339),
 		"session_duration_hr": h.manager.SessionDurationHours(),
-		"app_version":         h.config.Version,
+		"app_version":         h.appVersion,
 		"user": gin.H{
 			"id":           session.UserID,
 			"username":     session.Username,
@@ -221,7 +223,7 @@ func (h *AuthHandler) Validate(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"token":       session.Token,
 		"expires_at":  session.ExpiresAt.UTC().Format(time.RFC3339),
-		"app_version": h.config.Version,
+		"app_version": h.appVersion,
 		"user": gin.H{
 			"id":           session.UserID,
 			"username":     session.Username,

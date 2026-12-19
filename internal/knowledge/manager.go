@@ -3,11 +3,13 @@ package knowledge
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -16,6 +18,8 @@ import (
 
 // Manager 知识库管理器
 type Manager struct {
+	// Serialize file changes with scans so a new file cannot be imported twice.
+	filesMu  sync.Mutex
 	db       *sql.DB
 	basePath string
 	logger   *zap.Logger
@@ -33,6 +37,8 @@ func NewManager(db *sql.DB, basePath string, logger *zap.Logger) *Manager {
 // ScanKnowledgeBase 扫描知识库目录，更新数据库
 // 返回需要索引的知识项ID列表（新添加的或更新的）
 func (m *Manager) ScanKnowledgeBase() ([]string, error) {
+	m.filesMu.Lock()
+	defer m.filesMu.Unlock()
 	if m.basePath == "" {
 		return nil, fmt.Errorf("知识库路径未配置")
 	}
@@ -81,11 +87,11 @@ func (m *Manager) ScanKnowledgeBase() ([]string, error) {
 		// 检查是否已存在
 		var existingID string
 		var existingContent string
-		var existingUpdatedAt time.Time
+		var references int
 		err = m.db.QueryRow(
-			"SELECT id, content, updated_at FROM knowledge_base_items WHERE file_path = ?",
+			"SELECT id, content, COUNT(*) OVER () FROM knowledge_base_items WHERE file_path = ?",
 			path,
-		).Scan(&existingID, &existingContent, &existingUpdatedAt)
+		).Scan(&existingID, &existingContent, &references)
 
 		if err == sql.ErrNoRows {
 			// 创建新项
@@ -102,6 +108,12 @@ func (m *Manager) ScanKnowledgeBase() ([]string, error) {
 			// 新添加的项需要索引
 			itemsToIndex = append(itemsToIndex, id)
 		} else if err == nil {
+			// Older installations can have multiple rows for one file. There is
+			// no safe way to pick which row the on-disk content belongs to.
+			if references > 1 {
+				m.logger.Warn("跳过多个知识项共用的文件", zap.String("path", path))
+				return nil
+			}
 			// 检查内容是否有变化
 			contentChanged := existingContent != string(content)
 			if contentChanged {
@@ -594,22 +606,71 @@ func (m *Manager) GetItem(id string) (*KnowledgeItem, error) {
 	return item, nil
 }
 
+// ErrItemFileConflict also covers files on disk that have not been imported yet.
+var ErrItemFileConflict = errors.New("知识库文件已存在或由多个知识项共用，请先核对分类和标题")
+
+// checkItemPath protects existing rows even if their Markdown file is missing.
+func (m *Manager) checkItemPath(path, owner string) error {
+	var other bool
+	err := m.db.QueryRow("SELECT EXISTS(SELECT 1 FROM knowledge_base_items WHERE file_path = ? AND id <> ?)", path, owner).Scan(&other)
+	if err != nil {
+		return err
+	}
+	if other {
+		return ErrItemFileConflict
+	}
+	return nil
+}
+
+func (m *Manager) createItemFile(path, content string) error {
+	if err := m.checkItemPath(path, ""); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		return fmt.Errorf("创建目录失败: %w", err)
+	}
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0644)
+	if errors.Is(err, fs.ErrExist) {
+		return ErrItemFileConflict
+	}
+	if err != nil {
+		return fmt.Errorf("创建文件失败: %w", err)
+	}
+	_, err = f.WriteString(content)
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
+	if err != nil {
+		m.removeItemFile(path)
+		return fmt.Errorf("写入文件失败: %w", err)
+	}
+	return nil
+}
+
+func (m *Manager) removeItemFile(path string) {
+	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+		m.logger.Warn("删除知识库文件失败", zap.String("path", path), zap.Error(err))
+		return
+	}
+	dir := filepath.Dir(path)
+	if dir != m.basePath {
+		if empty, _ := isEmptyDir(dir); empty {
+			if err := os.Remove(dir); err != nil {
+				m.logger.Warn("删除空目录失败", zap.String("dir", dir), zap.Error(err))
+			}
+		}
+	}
+}
+
 // CreateItem 创建知识项
 func (m *Manager) CreateItem(category, title, content string) (*KnowledgeItem, error) {
+	m.filesMu.Lock()
+	defer m.filesMu.Unlock()
 	id := uuid.New().String()
 	now := time.Now()
-
-	// 构建文件路径
 	filePath := filepath.Join(m.basePath, category, title+".md")
-
-	// 确保目录存在
-	if err := os.MkdirAll(filepath.Dir(filePath), 0755); err != nil {
-		return nil, fmt.Errorf("创建目录失败: %w", err)
-	}
-
-	// 写入文件
-	if err := os.WriteFile(filePath, []byte(content), 0644); err != nil {
-		return nil, fmt.Errorf("写入文件失败: %w", err)
+	if err := m.createItemFile(filePath, content); err != nil {
+		return nil, err
 	}
 
 	// 插入数据库
@@ -618,6 +679,7 @@ func (m *Manager) CreateItem(category, title, content string) (*KnowledgeItem, e
 		id, category, title, filePath, content, now, now,
 	)
 	if err != nil {
+		m.removeItemFile(filePath)
 		return nil, fmt.Errorf("插入知识项失败: %w", err)
 	}
 
@@ -634,41 +696,24 @@ func (m *Manager) CreateItem(category, title, content string) (*KnowledgeItem, e
 
 // UpdateItem 更新知识项
 func (m *Manager) UpdateItem(id, category, title, content string) (*KnowledgeItem, error) {
-	// 获取现有项
+	m.filesMu.Lock()
+	defer m.filesMu.Unlock()
 	item, err := m.GetItem(id)
 	if err != nil {
 		return nil, err
 	}
 
-	// 构建新文件路径
-	newFilePath := filepath.Join(m.basePath, category, title+".md")
-
-	// 如果路径改变，需要移动文件
-	if item.FilePath != newFilePath {
-		// 确保新目录存在
-		if err := os.MkdirAll(filepath.Dir(newFilePath), 0755); err != nil {
-			return nil, fmt.Errorf("创建目录失败: %w", err)
-		}
-
-		// 移动文件
-		if err := os.Rename(item.FilePath, newFilePath); err != nil {
-			return nil, fmt.Errorf("移动文件失败: %w", err)
-		}
-
-		// 删除旧目录（如果为空）
-		oldDir := filepath.Dir(item.FilePath)
-		if isEmpty, _ := isEmptyDir(oldDir); isEmpty {
-			// 只有当目录不是知识库根目录时才删除（避免删除根目录）
-			if oldDir != m.basePath {
-				if err := os.Remove(oldDir); err != nil {
-					m.logger.Warn("删除空目录失败", zap.String("dir", oldDir), zap.Error(err))
-				}
-			}
-		}
+	if err := m.checkItemPath(item.FilePath, id); err != nil {
+		return nil, err
 	}
-
-	// 写入文件
-	if err := os.WriteFile(newFilePath, []byte(content), 0644); err != nil {
+	newFilePath := filepath.Join(m.basePath, category, title+".md")
+	moving := item.FilePath != newFilePath
+	if moving {
+		// Never rename over another article. Keep the old file until SQL succeeds.
+		if err := m.createItemFile(newFilePath, content); err != nil {
+			return nil, err
+		}
+	} else if err := os.WriteFile(newFilePath, []byte(content), 0644); err != nil {
 		return nil, fmt.Errorf("写入文件失败: %w", err)
 	}
 
@@ -678,7 +723,13 @@ func (m *Manager) UpdateItem(id, category, title, content string) (*KnowledgeIte
 		category, title, newFilePath, content, time.Now(), id,
 	)
 	if err != nil {
+		if moving {
+			m.removeItemFile(newFilePath)
+		}
 		return nil, fmt.Errorf("更新知识项失败: %w", err)
+	}
+	if moving {
+		m.removeItemFile(item.FilePath)
 	}
 
 	// 删除旧的向量嵌入（需要重新索引）
@@ -692,6 +743,8 @@ func (m *Manager) UpdateItem(id, category, title, content string) (*KnowledgeIte
 
 // DeleteItem 删除知识项
 func (m *Manager) DeleteItem(id string) error {
+	m.filesMu.Lock()
+	defer m.filesMu.Unlock()
 	// 获取文件路径
 	var filePath string
 	err := m.db.QueryRow("SELECT file_path FROM knowledge_base_items WHERE id = ?", id).Scan(&filePath)
@@ -699,28 +752,13 @@ func (m *Manager) DeleteItem(id string) error {
 		return fmt.Errorf("查询知识项失败: %w", err)
 	}
 
-	// 删除文件
-	if err := os.Remove(filePath); err != nil && !os.IsNotExist(err) {
-		m.logger.Warn("删除文件失败", zap.String("path", filePath), zap.Error(err))
+	if err := m.checkItemPath(filePath, id); err != nil {
+		return err
 	}
-
-	// 删除数据库记录（级联删除向量）
-	_, err = m.db.Exec("DELETE FROM knowledge_base_items WHERE id = ?", id)
-	if err != nil {
+	if _, err = m.db.Exec("DELETE FROM knowledge_base_items WHERE id = ?", id); err != nil {
 		return fmt.Errorf("删除知识项失败: %w", err)
 	}
-
-	// 删除空目录（如果为空）
-	dir := filepath.Dir(filePath)
-	if isEmpty, _ := isEmptyDir(dir); isEmpty {
-		// 只有当目录不是知识库根目录时才删除（避免删除根目录）
-		if dir != m.basePath {
-			if err := os.Remove(dir); err != nil {
-				m.logger.Warn("删除空目录失败", zap.String("dir", dir), zap.Error(err))
-			}
-		}
-	}
-
+	m.removeItemFile(filePath)
 	return nil
 }
 

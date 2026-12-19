@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"cyberstrike-ai/internal/config"
 	"github.com/gin-gonic/gin"
 )
 
@@ -55,7 +56,8 @@ func TestFrontendVersionFallback(t *testing.T) {
 	registerFrontendRoutes(router, "")
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/", nil))
-	if !strings.Contains(w.Body.String(), `>v1.0.0</span>`) {
-		t.Fatal("missing default version")
+	want, err := config.FileVersion("config.example.yaml")
+	if err != nil || want == "" || !strings.Contains(w.Body.String(), ">"+want+"</span>") {
+		t.Fatalf("expected the shipped version %q, error %v", want, err)
 	}
 }
