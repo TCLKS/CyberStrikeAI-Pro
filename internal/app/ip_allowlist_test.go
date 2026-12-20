@@ -48,7 +48,11 @@ func TestIPAllowlistAdminAndRouteCoverage(t *testing.T) {
 	app := &App{db: db, auth: auth, config: &config.Config{}, access: gate, router: router}
 	// Registration only. No application runtime, workers or external services.
 	setupRoutes(router, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, app,
-		nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, auth, nil, nil)
+		nil, nil, nil, // vulnerability, report, eduSRC
+		nil, nil, nil, nil, nil, // asset, project, workflow, webshell, chat uploads
+		nil, nil, nil, nil, nil, nil, // role, skills, markdown agents, FOFA, terminal, C2
+		nil, nil, nil, nil, // audit handler, audit service, RBAC, MCP
+		auth, nil, nil)
 	main := &http.Server{Handler: router}
 	gate.Protect(main)
 	const path = "/api/config/ip-allowlist"
@@ -115,7 +119,11 @@ func TestIPAllowlistAdminAndRouteCoverage(t *testing.T) {
 	gate.Protect(mcpSrv)
 	gate.Protect(redirect)
 	for _, srv := range []*http.Server{main, mcpSrv, redirect} {
-		for _, u := range []string{"/", "/classic", "/api-docs", "/static/logo.png", "/api/auth/login", "/api/auth/validate", "/api/robot/wecom", "/api/config", "/api/mcp", "/mcp", "/api/config/", "/missing"} {
+		for _, u := range []string{
+			"/", "/classic", "/api-docs", "/static/logo.png",
+			"/api/auth/login", "/api/auth/validate", "/api/robot/wecom", "/api/config",
+			"/api/reports", "/api/edusrc/status", "/api/mcp", "/mcp", "/api/config/", "/missing",
+		} {
 			for _, method := range []string{"GET", "OPTIONS", "POST", "PUT", "DELETE"} {
 				r := httptest.NewRequest(method, u, nil)
 				r.RemoteAddr = other
