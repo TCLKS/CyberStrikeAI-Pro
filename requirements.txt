@@ -13,5 +13,8 @@ uro>=1.0.2
 bloodhound>=1.6.1
 impacket>=0.11.0
 
+# Browser evidence capture used by the report skill (skills/report/scripts/shot_browser.py)
+playwright>=1.40.0
+
 # MCP (Model Context Protocol) SDK
 mcp>=1.0.0
