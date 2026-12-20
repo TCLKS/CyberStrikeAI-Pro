@@ -199,6 +199,374 @@ CyberStrikeAI-Pro 是面向授权安全评估的开源平台。团队可以在�
 
 **获取并启动项目**
 
+首先安装本程序所需要的工具软件
+
+```bash
+chmod +x install_cyberstrikeai_tools_ubuntu.sh
+bash install_cyberstrikeai_tools_ubuntu.sh
+```
+
+可以使用下面的一键部署检查命令，默认安装最新分支
+
+```bash
+bash <<'INSTALL'
+set -Eeuo pipefail
+trap 'echo "安装在第 $LINENO 行失败，请保留上面的报错。" >&2' ERR
+
+[[ $EUID -eq 0 ]] || {
+  echo '请在 root 终端执行'
+  exit 1
+}
+
+. /etc/os-release
+case "$ID:$VERSION_ID" in
+  ubuntu:22.04|ubuntu:24.04) ;;
+  *) echo '本脚本适用于 Ubuntu 22.04 / 24.04'; exit 1 ;;
+esac
+
+[[ -d /run/systemd/system ]] || {
+  echo '需要使用 systemd 的 Ubuntu 主机'
+  exit 1
+}
+
+CS_APP=/root/CyberStrikeAI
+CS_REPO=https://github.com/TCLKS/CyberStrikeAI-Pro.git
+
+[[ ! -e "$CS_APP" && ! -L "$CS_APP" ]] || {
+  echo "$CS_APP 已存在，停止安装，避免覆盖现有数据。"
+  exit 1
+}
+
+[[ -z "$(systemctl show cyberstrikeai.service -p DropInPaths --value 2>/dev/null || true)" ]] || {
+  echo '检测到旧服务覆盖配置，请先检查：systemctl cat cyberstrikeai.service'
+  exit 1
+}
+
+case "$(uname -m)" in
+  x86_64)
+    CS_GO_ARCH=amd64
+    CS_NODE_ARCH=x64
+    ;;
+  aarch64|arm64)
+    CS_GO_ARCH=arm64
+    CS_NODE_ARCH=arm64
+    ;;
+  *) echo '仅支持 amd64 / arm64'; exit 1 ;;
+esac
+
+CS_TMP=$(mktemp -d)
+trap 'rm -rf -- "$CS_TMP"' EXIT
+
+export DEBIAN_FRONTEND=noninteractive
+export PATH="/usr/local/go/bin:/root/go/bin:/root/.local/bin:/root/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+export GOPROXY=https://proxy.golang.org,direct
+export GOTOOLCHAIN=auto
+export PIP_INDEX_URL=https://pypi.org/simple
+export npm_config_registry=https://registry.npmjs.org/
+export GOMAXPROCS=2
+
+# 1. 安装基础工具和编译依赖
+echo '[1/8] 安装基础工具和编译依赖'
+
+apt-get update
+apt-get install -y \
+  software-properties-common ca-certificates curl wget git
+
+add-apt-repository -y universe
+apt-get update
+
+apt-get install -y \
+  build-essential cmake pkg-config \
+  python3 python3-venv python3-pip python3-dev python3-yaml \
+  libssl-dev libffi-dev libpcap-dev libsqlite3-dev \
+  zlib1g-dev libxml2-dev libxslt1-dev \
+  unzip zip p7zip-full xz-utils tar \
+  vim nano jq rsync file sqlite3 \
+  iproute2 iputils-ping dnsutils net-tools lsof \
+  tcpdump netcat-openbsd socat whois \
+  tmux screen htop ripgrep
+
+# 2. 直接下载仓库默认分支，不依赖 Release 或版本标签
+echo '[2/8] 下载 CyberStrikeAI-Pro 最新源码'
+
+git clone --depth 1 "$CS_REPO" "$CS_APP"
+
+cd "$CS_APP"
+
+printf '源码分支：%s\n' "$(git branch --show-current)"
+printf '源码提交：%s\n' "$(git rev-parse HEAD)"
+git log -1 --format='提交时间：%ci%n提交说明：%s'
+
+[[ -f go.mod && -f requirements.txt && -f config.example.yaml ]] || {
+  echo '源码缺少必要文件，停止安装。'
+  exit 1
+}
+
+[[ -f scripts/build-pi-runtime.sh ]] || {
+  echo '源码缺少 scripts/build-pi-runtime.sh，停止安装。'
+  exit 1
+}
+
+# 3. 检查 Go，不满足源码要求时安装官方最新稳定版
+echo '[3/8] 检查并配置 Go'
+
+CS_GO_REQUIRED=$(awk '$1 == "go" {print $2; exit}' go.mod)
+[[ -n "$CS_GO_REQUIRED" ]] || {
+  echo '无法从 go.mod 读取 Go 版本要求'
+  exit 1
+}
+
+CS_GO_CURRENT=""
+if command -v go >/dev/null 2>&1; then
+  CS_GO_CURRENT="$(
+    GOTOOLCHAIN=local go version 2>/dev/null |
+      awk '{sub(/^go/, "", $3); print $3}' || true
+  )"
+fi
+
+CS_GO_OK=0
+if [[ "$CS_GO_CURRENT" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+  if [[ "$(printf '%s\n' "$CS_GO_REQUIRED" "$CS_GO_CURRENT" |
+           sort -V | head -n 1)" == "$CS_GO_REQUIRED" ]]; then
+    CS_GO_OK=1
+  fi
+fi
+
+if [[ "$CS_GO_OK" == 1 ]]; then
+  printf '复用 Go %s，源码要求至少 %s\n' \
+    "$CS_GO_CURRENT" "$CS_GO_REQUIRED"
+else
+  curl -fLsS --retry 3 \
+    'https://go.dev/dl/?mode=json' \
+    -o "$CS_TMP/go.json"
+
+  CS_GO_RECORD=$(jq -er --arg a "$CS_GO_ARCH" '
+    first(
+      .[] |
+      select(.stable == true) |
+      .files[] |
+      select(.os == "linux" and .arch == $a and .kind == "archive")
+    ) |
+    [.filename, .sha256] | @tsv
+  ' "$CS_TMP/go.json")
+
+  read -r CS_GO_FILE CS_GO_SHA <<< "$CS_GO_RECORD"
+
+  curl -fL --retry 3 \
+    "https://go.dev/dl/$CS_GO_FILE" \
+    -o "$CS_TMP/go.tar.gz"
+
+  printf '%s  %s\n' "$CS_GO_SHA" "$CS_TMP/go.tar.gz" |
+    sha256sum -c -
+
+  tar -xzf "$CS_TMP/go.tar.gz" -C "$CS_TMP"
+  rm -rf -- /usr/local/go
+  mv "$CS_TMP/go" /usr/local/go
+fi
+
+printf '%s\n' 'export PATH=/usr/local/go/bin:$PATH' \
+  > /etc/profile.d/cyberstrikeai-go.sh
+
+hash -r
+go version
+
+# 4. 检查 Node.js / npm，缺少时安装官方 Node.js 24
+echo '[4/8] 检查并配置 Node.js 和 npm'
+
+if command -v node >/dev/null 2>&1 &&
+   node -e '
+     const [major, minor] = process.versions.node.split(".").map(Number);
+     process.exit(major > 22 || (major === 22 && minor >= 19) ? 0 : 1);
+   ' &&
+   npm --version >/dev/null 2>&1
+then
+  echo '复用已安装的 Node.js 和 npm'
+else
+  curl -fLsS --retry 3 \
+    'https://nodejs.org/download/release/latest-v24.x/SHASUMS256.txt' \
+    -o "$CS_TMP/SHASUMS256.txt"
+
+  CS_NODE_FILE=$(awk -v arch="$CS_NODE_ARCH" '
+    $2 ~ ("^node-v24\\.[0-9]+\\.[0-9]+-linux-" arch "\\.tar\\.xz$") {
+      print $2
+      exit
+    }
+  ' "$CS_TMP/SHASUMS256.txt")
+
+  [[ -n "$CS_NODE_FILE" ]] || {
+    echo '未找到对应架构的 Node.js 安装包'
+    exit 1
+  }
+
+  CS_NODE_VERSION="${CS_NODE_FILE#node-}"
+  CS_NODE_VERSION="${CS_NODE_VERSION%%-linux-*}"
+
+  curl -fL --retry 3 \
+    "https://nodejs.org/download/release/$CS_NODE_VERSION/$CS_NODE_FILE" \
+    -o "$CS_TMP/$CS_NODE_FILE"
+
+  (
+    cd "$CS_TMP"
+    awk -v file="$CS_NODE_FILE" '$2 == file' SHASUMS256.txt |
+      sha256sum -c -
+  )
+
+  install -d /usr/local/lib/nodejs /usr/local/bin
+  tar -xJf "$CS_TMP/$CS_NODE_FILE" -C /usr/local/lib/nodejs
+
+  CS_NODE_DIR="/usr/local/lib/nodejs/${CS_NODE_FILE%.tar.xz}"
+
+  for CS_PROGRAM in node npm npx; do
+    ln -sfnT "$CS_NODE_DIR/bin/$CS_PROGRAM" \
+      "/usr/local/bin/$CS_PROGRAM"
+  done
+fi
+
+hash -r
+node --version
+npm --version
+python3 --version
+
+# 5. 安装 Python 依赖、构建 Pi 运行时和主程序
+echo '[5/8] 安装依赖并编译 CyberStrikeAI-Pro'
+
+cd "$CS_APP"
+
+python3 -m venv venv
+venv/bin/python -m pip install --upgrade pip setuptools wheel
+venv/bin/python -m pip install -r requirements.txt
+
+go mod download
+
+echo '正在构建 Pi 运行时……'
+bash scripts/build-pi-runtime.sh
+
+echo '正在编译主程序……'
+CGO_ENABLED=1 go build -v -p 1 -o cyberstrike-ai ./cmd/server
+
+install -m 600 config.example.yaml config.yaml
+
+# 6. 补齐常用工具，已经安装的直接复用
+echo '[6/8] 检查常用工具，保留 /opt/cyberstrike-tools'
+
+CS_FAILED=()
+
+for CS_TOOL in \
+  nmap masscan sqlmap nikto gobuster hydra hashcat john binwalk
+do
+  if command -v "$CS_TOOL" >/dev/null 2>&1; then
+    printf '复用已有工具：%s\n' "$CS_TOOL"
+  else
+    printf '安装工具：%s\n' "$CS_TOOL"
+    if ! apt-get install -y "$CS_TOOL"; then
+      CS_FAILED+=("$CS_TOOL")
+    fi
+  fi
+done
+
+while read -r CS_TOOL CS_MODULE; do
+  if command -v "$CS_TOOL" >/dev/null 2>&1; then
+    printf '复用已有工具：%s\n' "$CS_TOOL"
+  else
+    printf '安装工具：%s\n' "$CS_TOOL"
+    if ! GOBIN=/usr/local/bin go install -p 1 "$CS_MODULE"; then
+      CS_FAILED+=("$CS_TOOL")
+    fi
+  fi
+done <<'GOTOOLS'
+ffuf github.com/ffuf/ffuf/v2@latest
+nuclei github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest
+subfinder github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
+GOTOOLS
+
+# 7. 配置 root 运行和开机自启
+echo '[7/8] 配置 systemd 服务'
+
+cat > /etc/systemd/system/cyberstrikeai.service <<'SERVICE'
+[Unit]
+Description=CyberStrikeAI-Pro
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/root/CyberStrikeAI
+Environment="HOME=/root"
+Environment="VIRTUAL_ENV=/root/CyberStrikeAI/venv"
+Environment="PATH=/root/CyberStrikeAI/venv/bin:/usr/local/go/bin:/root/go/bin:/root/.local/bin:/root/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+Environment="GOPROXY=https://proxy.golang.org,direct"
+Environment="GOTOOLCHAIN=auto"
+Environment="npm_config_registry=https://registry.npmjs.org/"
+ExecStart=/root/CyberStrikeAI/cyberstrike-ai --config /root/CyberStrikeAI/config.yaml --https
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+KillMode=control-group
+LimitNOFILE=65535
+UMask=0077
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+SERVICE
+
+CS_START_TIME=$(date '+%Y-%m-%d %H:%M:%S')
+
+systemctl daemon-reload
+systemctl enable cyberstrikeai.service
+systemctl restart cyberstrikeai.service
+
+# 8. 检查服务和网页
+echo '[8/8] 检查服务启动状态'
+
+CS_READY=0
+
+for CS_ATTEMPT in $(seq 1 60); do
+  if systemctl is-active --quiet cyberstrikeai.service &&
+     curl -kfsS --max-time 3 \
+       https://127.0.0.1:8080/ -o /dev/null 2>/dev/null
+  then
+    CS_READY=1
+    break
+  fi
+  sleep 2
+done
+
+if [[ "$CS_READY" != 1 ]]; then
+  echo '服务启动检查失败，最近日志如下：'
+  journalctl -u cyberstrikeai.service -n 100 --no-pager
+  exit 1
+fi
+
+systemctl status cyberstrikeai.service --no-pager -l
+
+CS_PID=$(systemctl show cyberstrikeai.service -p MainPID --value)
+ps -o user,uid,pid,args -p "$CS_PID"
+
+# 查看首次启动生成的管理员登录信息
+journalctl -u cyberstrikeai.service \
+  --since "$CS_START_TIME" --no-pager -o cat |
+  grep -i -A 6 -B 2 \
+    -E 'ADMIN SETUP REQUIRED|password|密码' || true
+
+if (( ${#CS_FAILED[@]} )); then
+  printf '\n以下可选工具未安装完成：%s\n' "${CS_FAILED[*]}"
+fi
+
+printf '\n安装完成：TCLKS/CyberStrikeAI-Pro\n'
+printf '源码提交：%s\n' "$(git rev-parse --short HEAD)"
+echo '安装目录：/root/CyberStrikeAI'
+echo '运行用户：root'
+echo '开机自启：已启用'
+echo '访问地址：https://服务器IP:8080'
+INSTALL
+```
+或者使用下面命令
+
 ```bash
 git clone https://github.com/TCLKS/CyberStrikeAI-Pro.git
 cd CyberStrikeAI-Pro
