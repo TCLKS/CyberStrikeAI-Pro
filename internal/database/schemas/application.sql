@@ -909,3 +909,73 @@ CREATE TABLE admin_ip_allowlist (
     entries TEXT NOT NULL,
     revision INTEGER NOT NULL CHECK (revision > 0)
 );
+
+-- 报告管理：报告元数据与正文（正文同时落盘到项目工作区 reports/<id>.md）
+CREATE TABLE IF NOT EXISTS reports (
+    id TEXT PRIMARY KEY,
+    vulnerability_id TEXT NOT NULL DEFAULT '',
+    project_id TEXT NOT NULL DEFAULT '',
+    conversation_id TEXT NOT NULL DEFAULT '',
+    title TEXT NOT NULL DEFAULT '',
+    file_path TEXT NOT NULL DEFAULT '',
+    format TEXT NOT NULL DEFAULT 'md',
+    status TEXT NOT NULL DEFAULT 'ready',
+    source TEXT NOT NULL DEFAULT 'manual',
+    content TEXT NOT NULL DEFAULT '',
+    meta_json TEXT NOT NULL DEFAULT '{}',
+    created_by TEXT NOT NULL DEFAULT '',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS report_attachments (
+    id TEXT PRIMARY KEY,
+    report_id TEXT NOT NULL DEFAULT '',
+    filename TEXT NOT NULL DEFAULT '',
+    stored_path TEXT NOT NULL DEFAULT '',
+    size_bytes INTEGER NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- eduSRC 一键提交：账号凭据（密码与 cookies 加密存储）与提交记录
+CREATE TABLE IF NOT EXISTS edusrc_accounts (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL DEFAULT '',
+    username TEXT NOT NULL DEFAULT '',
+    password_enc TEXT NOT NULL DEFAULT '',
+    cookies_enc TEXT NOT NULL DEFAULT '',
+    last_login_at DATETIME,
+    last_login_ok INTEGER NOT NULL DEFAULT 0,
+    last_error TEXT NOT NULL DEFAULT '',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS edusrc_submissions (
+    id TEXT PRIMARY KEY,
+    report_id TEXT NOT NULL DEFAULT '',
+    mode TEXT NOT NULL DEFAULT 'preview',
+    status TEXT NOT NULL DEFAULT 'running',
+    title TEXT NOT NULL DEFAULT '',
+    result_json TEXT NOT NULL DEFAULT '{}',
+    screenshot_path TEXT NOT NULL DEFAULT '',
+    created_by TEXT NOT NULL DEFAULT '',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_reports_vulnerability_id ON reports(vulnerability_id);
+
+CREATE INDEX idx_reports_project_id ON reports(project_id);
+
+CREATE INDEX idx_reports_status ON reports(status);
+
+CREATE INDEX idx_reports_updated_at ON reports(updated_at);
+
+CREATE INDEX idx_report_attachments_report ON report_attachments(report_id);
+
+CREATE UNIQUE INDEX uq_edusrc_accounts_user ON edusrc_accounts(user_id);
+
+CREATE INDEX idx_edusrc_submissions_report ON edusrc_submissions(report_id);
+
+CREATE INDEX idx_edusrc_submissions_created_at ON edusrc_submissions(created_at);

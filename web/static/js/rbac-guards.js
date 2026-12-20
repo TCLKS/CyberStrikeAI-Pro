@@ -209,6 +209,26 @@
         // 终端（多会话）
         addTerminalTab: 'terminal:execute',
         removeTerminalTab: 'terminal:execute',
+
+        // 报告管理 / eduSRC
+        openReportGenerateModal: 'report:write',
+        submitReportGenerate: 'report:write',
+        openReportCreateModal: 'report:write',
+        submitReportCreate: 'report:write',
+        saveReportEditor: 'report:write',
+        cancelReportGeneration: 'report:write',
+        deleteReportFromEditor: 'report:delete',
+        uploadReportAttachmentFromEditor: 'report:write',
+        openEdusrcWorkbench: 'report:read',
+        openEdusrcWorkbenchFromEditor: 'report:submit',
+        edusrcLoadPrefill: 'report:submit',
+        edusrcSaveAccount: 'report:submit',
+        edusrcLogin: 'report:submit',
+        edusrcClearSession: 'report:submit',
+        edusrcStopAction: 'report:submit',
+        edusrcSendText: 'report:submit',
+        edusrcRunPreview: 'report:submit',
+        edusrcRunSubmit: 'report:submit',
     };
 
     const NAMESPACE_WRITE_HANDLER_PERMISSIONS = {

@@ -26,7 +26,7 @@
     "chatModuleMissing": "لم يتمّ تحميل وحدة المحادثة بعد"
   },
   "common": {
-        "expandPanel": "توسيع اللوحة",
+    "expandPanel": "توسيع اللوحة",
     "ok": "موافق",
     "cancel": "إلغاء",
     "refresh": "تحديث",
@@ -243,6 +243,7 @@
     "tasks": "المهامّ",
     "projects": "المشاريع",
     "vulnerabilities": "الثغرات",
+    "reports": "التقارير",
     "webshell": "إدارة WebShell",
     "chatFiles": "إدارة الملفّات",
     "mcp": "MCP",
@@ -4763,5 +4764,68 @@
     "saveAuditModel": "حفظ نموذج التدقيق",
     "auditModelSaved": "تم حفظ نموذج التدقيق",
     "auditSavedApplyFailed": "تم حفظ نموذج التدقيق، لكن فشل تطبيق الإعدادات."
+  },
+  "reports": {
+    "title": "Report Management",
+    "create": "New Report",
+    "open": "Open",
+    "download": "Download",
+    "submitShort": "Submit",
+    "loading": "Loading…",
+    "empty": "No reports yet. Click \"Generate Vulnerability Report\" or \"New Report\" to start.",
+    "emptyFiltered": "No reports match the current filters.",
+    "untitled": "Untitled report",
+    "linkedVuln": "Vulnerability",
+    "project": "Project",
+    "attachments": "Attachments",
+    "updatedAt": "Updated",
+    "createdAt": "Created",
+    "conversation": "Conversation",
+    "file": "File",
+    "sourceLabel": "Source",
+    "pageInfo": "Page",
+    "pageSuffix": "of",
+    "totalCount": "Total",
+    "recordsSuffix": "records",
+    "noSubmitPermission": "Your account has no eduSRC submit permission",
+    "notReadyForSubmit": "Only completed reports can be submitted to eduSRC",
+    "noDeletePermission": "Your account has no permission to delete reports",
+    "confirmDelete": "Delete report",
+    "confirmDeleteSuffix": "? This cannot be undone.",
+    "deleteFailed": "Delete failed",
+    "deleted": "Report deleted",
+    "status": {
+      "ready": "Ready",
+      "generating": "Generating",
+      "draft": "Draft",
+      "failed": "Failed"
+    },
+    "source": {
+      "generated": "Generated",
+      "manual": "Manual"
+    },
+    "generate": {
+      "entry": "Generate Vulnerability Report",
+      "started": "Report generation conversation started; check progress in the editor."
+    },
+    "edusrc": {
+      "entry": "eduSRC One-click Submit"
+    },
+    "editor": {
+      "unsavedConfirm": "You have unsaved changes. Close anyway?",
+      "generated": "Report generation completed",
+      "generateFailed": "Report generation failed",
+      "errorPrefix": "Error",
+      "generating": "Generating report… (you can close this window; generation continues in the background)",
+      "progressLog": "Generation log",
+      "noAttachments": "No attachments (eduSRC only supports .txt / .py, up to 5MB each)",
+      "emptyPreview": "Nothing to preview",
+      "generatingSaveBlocked": "The report is still generating; wait for completion or cancel it first",
+      "titleRequired": "Report title is required",
+      "saveFailed": "Save failed",
+      "saved": "Report saved",
+      "cancelConfirm": "Cancel report generation? Content generated so far is kept in the log.",
+      "cancelRequested": "Cancellation requested"
+    }
   }
 }

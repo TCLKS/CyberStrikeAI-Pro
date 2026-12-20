@@ -218,6 +218,21 @@ func (h *AgentHandler) TaskManager() *AgentTaskManager {
 	return h.tasks
 }
 
+// SubscribeTaskEvents subscribes to mirrored task progress events for a conversation.
+// The returned cancel func must be called when the subscriber stops listening.
+func (h *AgentHandler) SubscribeTaskEvents(conversationID string) (<-chan []byte, func()) {
+	if h == nil || h.taskEventBus == nil || strings.TrimSpace(conversationID) == "" {
+		return nil, func() {}
+	}
+	sub, ch := h.taskEventBus.Subscribe(conversationID)
+	return ch, func() { h.taskEventBus.Unsubscribe(conversationID, sub) }
+}
+
+// HasActiveTask reports whether the conversation currently has a running task.
+func (h *AgentHandler) HasActiveTask(conversationID string) bool {
+	return h != nil && h.tasks != nil && h.tasks.GetTask(conversationID) != nil
+}
+
 // CancelRunningTaskForConversation stops any in-flight agent work for the conversation (idempotent).
 func (h *AgentHandler) CancelRunningTaskForConversation(conversationID string) {
 	if h == nil || conversationID == "" || h.tasks == nil {
