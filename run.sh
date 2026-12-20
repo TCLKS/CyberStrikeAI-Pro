@@ -254,6 +254,16 @@ setup_python_env() {
     else
         warning "requirements.txt not found; skipping Python dependency install"
     fi
+
+    if command -v playwright >/dev/null 2>&1; then
+        info "Checking Chromium for browser evidence capture..."
+        if playwright install chromium >/dev/null 2>&1; then
+            success "Chromium ready for browser evidence capture"
+        else
+            warning "Chromium install failed; report browser screenshots may be unavailable"
+            warning "Run manually: playwright install chromium"
+        fi
+    fi
 }
 
 # Build Go project
