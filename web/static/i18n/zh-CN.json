@@ -26,7 +26,7 @@
     "chatModuleMissing": "对话模块尚未加载"
   },
   "common": {
-        "expandPanel": "展开面板",
+    "expandPanel": "展开面板",
     "ok": "确定",
     "cancel": "取消",
     "refresh": "刷新",
@@ -243,6 +243,7 @@
     "tasks": "任务管理",
     "projects": "项目管理",
     "vulnerabilities": "漏洞管理",
+    "reports": "报告管理",
     "webshell": "WebShell管理",
     "chatFiles": "文件管理",
     "mcp": "MCP",
@@ -5464,5 +5465,68 @@
     "loadError": "加载代理设置失败",
     "saveError": "应用代理设置失败",
     "invalidNumber": "请填写有效的代理次数和时间参数"
+  },
+  "reports": {
+    "title": "报告管理",
+    "create": "新建报告",
+    "open": "打开",
+    "download": "下载",
+    "submitShort": "提交",
+    "loading": "加载中…",
+    "empty": "暂无报告，点击「一键生成漏洞报告」或「新建报告」开始",
+    "emptyFiltered": "没有符合当前筛选条件的报告",
+    "untitled": "未命名报告",
+    "linkedVuln": "关联漏洞",
+    "project": "项目",
+    "attachments": "附件",
+    "updatedAt": "更新于",
+    "createdAt": "创建于",
+    "conversation": "对话",
+    "file": "文件",
+    "sourceLabel": "来源",
+    "pageInfo": "第",
+    "pageSuffix": "页",
+    "totalCount": "共",
+    "recordsSuffix": "条",
+    "noSubmitPermission": "当前账号没有 eduSRC 提交权限",
+    "notReadyForSubmit": "只有已完成的报告才能用于 eduSRC 提交",
+    "noDeletePermission": "当前账号没有删除报告的权限",
+    "confirmDelete": "确定删除报告",
+    "confirmDeleteSuffix": "吗？此操作不可恢复。",
+    "deleteFailed": "删除失败",
+    "deleted": "报告已删除",
+    "status": {
+      "ready": "已完成",
+      "generating": "生成中",
+      "draft": "草稿",
+      "failed": "生成失败"
+    },
+    "source": {
+      "generated": "自动生成",
+      "manual": "手动创建"
+    },
+    "generate": {
+      "entry": "一键生成漏洞报告",
+      "started": "已发起报告生成对话，可在编辑器中查看进度"
+    },
+    "edusrc": {
+      "entry": "eduSRC 一键提交"
+    },
+    "editor": {
+      "unsavedConfirm": "报告有未保存的修改，确定关闭吗？",
+      "generated": "报告生成完成",
+      "generateFailed": "报告生成失败",
+      "errorPrefix": "错误",
+      "generating": "正在生成报告…（可关闭窗口，后台会继续生成）",
+      "progressLog": "生成记录",
+      "noAttachments": "暂无附件（eduSRC 仅支持 .txt / .py，单个不超过 5MB）",
+      "emptyPreview": "暂无内容可预览",
+      "generatingSaveBlocked": "报告正在生成中，请等待生成完成或先取消生成",
+      "titleRequired": "报告标题不能为空",
+      "saveFailed": "保存失败",
+      "saved": "报告已保存",
+      "cancelConfirm": "确定取消当前报告生成吗？已生成的部分内容会保留在记录中。",
+      "cancelRequested": "已请求取消生成"
+    }
   }
 }

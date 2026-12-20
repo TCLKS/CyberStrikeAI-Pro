@@ -164,6 +164,13 @@ func permissionForRequest(method, fullPath string) string {
 		return crudPermission(method, "knowledge")
 	case strings.HasPrefix(path, "/vulnerabilities"):
 		return crudPermission(method, "vulnerability")
+	case strings.HasPrefix(path, "/reports"):
+		return crudPermission(method, "report")
+	case strings.HasPrefix(path, "/edusrc"):
+		if method == http.MethodGet || method == http.MethodHead {
+			return "report:read"
+		}
+		return "report:submit"
 	case path == "/assets/batch-delete", path == "/assets/merge":
 		return "asset:delete"
 	case strings.HasPrefix(path, "/assets"):
@@ -253,6 +260,8 @@ func resourceAllowed(c *gin.Context, db *database.DB) bool {
 		return db.UserCanAccessResource(session.UserID, session.Scope, "batch_task", c.Param("queueId"))
 	case strings.HasPrefix(path, "/vulnerabilities/:id"):
 		return db.UserCanAccessResource(session.UserID, session.Scope, "vulnerability", c.Param("id"))
+	case strings.HasPrefix(path, "/reports/:id"):
+		return db.UserCanAccessReport(session.UserID, session.Scope, c.Param("id"))
 	case strings.HasPrefix(path, "/assets/:id"):
 		return db.UserCanAccessResource(session.UserID, session.Scope, "asset", c.Param("id"))
 	case strings.HasPrefix(path, "/c2/listeners/:id"):

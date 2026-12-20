@@ -54,6 +54,7 @@
     <link rel="stylesheet" href="/static/css/vulnerability-workspace.css?v=20261113-aligned-overview">
     <link rel="stylesheet" href="/static/css/vulnerability-list.css?v=20261115-timestamps">
     <link rel="stylesheet" href="/static/css/design-system.css?v=20261115-extra-drawers">
+    <link rel="stylesheet" href="/static/css/reports.css?v=20261220-reports-1">
     <link rel="stylesheet" href="/static/css/chat-continuous.css?v=20261205-1">
     <script src="/static/js/router.js?v=20261011-token-settings"></script>
 </head>
@@ -291,6 +292,17 @@
                                 <path d="M9 12l2 2 4-4"></path>
                             </svg>
                             <span data-i18n="nav.vulnerabilities">漏洞管理</span>
+                        </div>
+                    </div>
+                    <div class="nav-item" data-page="reports" data-require-permission="report:read">
+                        <div class="nav-item-content" data-title="报告管理" onclick="switchPage('reports')" data-i18n="nav.reports" data-i18n-attr="data-title" data-i18n-skip-text="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <path d="M14 2v6h6"></path>
+                                <path d="M8 13h8"></path>
+                                <path d="M8 17h5"></path>
+                            </svg>
+                            <span data-i18n="nav.reports">报告管理</span>
                         </div>
                     </div>
                     <div class="nav-item" data-page="tasks">
@@ -2982,6 +2994,79 @@
                             <div class="loading-spinner" data-i18n="common.loading">加载中…</div>
                         </div>
                         <div id="chat-files-pagination" class="chat-files-pagination pagination" hidden></div>
+                    </div>
+                </div>
+
+                <!-- 报告管理页面 -->
+                <div id="page-reports" class="page">
+                    <div class="page-header">
+                        <h2 data-i18n="reports.title">报告管理</h2>
+                        <div class="page-header-actions">
+                            <button class="btn-secondary" onclick="refreshReports()" data-i18n="common.refresh">刷新</button>
+                            <button class="btn-secondary" data-require-permission="report:submit" onclick="openEdusrcWorkbench()" data-i18n="reports.edusrc.entry">eduSRC 一键提交</button>
+                            <button class="btn-secondary" data-require-permission="report:write" onclick="openReportCreateModal()" data-i18n="reports.create">新建报告</button>
+                            <button class="btn-primary" data-require-permission="report:write" onclick="openReportGenerateModal()" data-i18n="reports.generate.entry">一键生成漏洞报告</button>
+                        </div>
+                    </div>
+                    <div class="page-content">
+                        <div class="reports-dashboard" id="reports-stat-cards" role="group" aria-label="报告状态统计">
+                            <div class="stat-card reports-stat-card rep-stat-all is-active" data-rep-stat="" role="button" tabindex="0" onclick="filterReportsByStatus('')">
+                                <div class="stat-label">全部报告</div>
+                                <div class="stat-value" id="rep-stat-total">-</div>
+                            </div>
+                            <div class="stat-card reports-stat-card rep-stat-ready" data-rep-stat="ready" role="button" tabindex="0" onclick="filterReportsByStatus('ready')">
+                                <div class="stat-label">已完成</div>
+                                <div class="stat-value" id="rep-stat-ready">-</div>
+                            </div>
+                            <div class="stat-card reports-stat-card rep-stat-generating" data-rep-stat="generating" role="button" tabindex="0" onclick="filterReportsByStatus('generating')">
+                                <div class="stat-label">生成中</div>
+                                <div class="stat-value" id="rep-stat-generating">-</div>
+                            </div>
+                            <div class="stat-card reports-stat-card rep-stat-draft" data-rep-stat="draft" role="button" tabindex="0" onclick="filterReportsByStatus('draft')">
+                                <div class="stat-label">草稿</div>
+                                <div class="stat-value" id="rep-stat-draft">-</div>
+                            </div>
+                            <div class="stat-card reports-stat-card rep-stat-failed" data-rep-stat="failed" role="button" tabindex="0" onclick="filterReportsByStatus('failed')">
+                                <div class="stat-label">生成失败</div>
+                                <div class="stat-value" id="rep-stat-failed">-</div>
+                            </div>
+                            <div class="stat-card reports-stat-card rep-stat-linked" role="status">
+                                <div class="stat-label">已关联漏洞</div>
+                                <div class="stat-value" id="rep-stat-linked">-</div>
+                            </div>
+                        </div>
+                        <div class="reports-toolbar">
+                            <div class="reports-filter-field reports-filter-search">
+                                <label for="reports-search-input">搜索</label>
+                                <input type="search" id="reports-search-input" placeholder="按标题、漏洞或项目搜索…" onkeydown="if(event.key==='Enter'){event.preventDefault();applyReportsFilters();}">
+                            </div>
+                            <div class="reports-filter-field">
+                                <label for="reports-status-filter">状态</label>
+                                <select id="reports-status-filter" onchange="applyReportsFilters()">
+                                    <option value="">全部状态</option>
+                                    <option value="ready">已完成</option>
+                                    <option value="generating">生成中</option>
+                                    <option value="draft">草稿</option>
+                                    <option value="failed">生成失败</option>
+                                </select>
+                            </div>
+                            <div class="reports-filter-field">
+                                <label for="reports-source-filter">来源</label>
+                                <select id="reports-source-filter" onchange="applyReportsFilters()">
+                                    <option value="">全部来源</option>
+                                    <option value="generated">自动生成</option>
+                                    <option value="manual">手动创建</option>
+                                </select>
+                            </div>
+                            <div class="reports-toolbar-actions">
+                                <button class="btn-secondary" onclick="resetReportsFilters()">重置</button>
+                                <button class="btn-primary" onclick="applyReportsFilters()">筛选</button>
+                            </div>
+                        </div>
+                        <div id="reports-list" class="reports-list">
+                            <div class="reports-loading">加载中…</div>
+                        </div>
+                        <div id="reports-pagination" class="reports-pagination" hidden></div>
                     </div>
                 </div>
 
@@ -6144,6 +6229,286 @@
             </div>
         </div>
     </div>
+    <!-- 报告管理：一键生成漏洞报告 -->
+    <div id="report-generate-modal" class="modal rep-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>一键生成漏洞报告</h2>
+                <span class="modal-close" onclick="closeReportGenerateModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p class="form-hint" style="margin-top:0;">选择一个漏洞后，系统会在该漏洞所属项目中自动发起「漏洞报告编写」对话：由报告角色复现漏洞、收集证据并撰写 Markdown 报告，完成后自动保存到项目工作区的 <code>reports/&lt;报告ID&gt;.md</code> 并关联该漏洞。</p>
+                <div class="form-group">
+                    <label for="rep-gen-search">搜索漏洞</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="rep-gen-search" placeholder="输入漏洞标题、ID、类型或目标地址…" onkeydown="if(event.key==='Enter'){event.preventDefault();searchGenerateVulnerabilities();}">
+                        <button type="button" class="btn-secondary" onclick="searchGenerateVulnerabilities()">搜索</button>
+                    </div>
+                    <small class="form-hint">最多显示前 50 条匹配结果；留空则加载最近的漏洞。</small>
+                </div>
+                <div id="rep-gen-vuln-list" class="rep-vuln-picker"><div class="reports-loading">加载中…</div></div>
+                <div id="rep-gen-selected" class="rep-vuln-selected" hidden></div>
+                <div class="form-group" style="margin-top:12px;">
+                    <label for="rep-gen-title">自定义报告标题（可选）</label>
+                    <input type="text" id="rep-gen-title" maxlength="300" placeholder="留空则由报告角色根据漏洞自动拟定标题">
+                </div>
+                <div id="rep-gen-role-hint" class="form-hint"></div>
+            </div>
+            <div class="modal-footer rep-modal-footer">
+                <span class="rep-footer-spacer"></span>
+                <button type="button" class="btn-secondary" onclick="closeReportGenerateModal()">取消</button>
+                <button type="button" class="btn-primary" id="rep-gen-submit-btn" data-require-permission="report:write" onclick="submitReportGenerate()">开始生成</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 报告管理：手动新建报告 -->
+    <div id="report-create-modal" class="modal rep-modal">
+        <div class="modal-content" style="max-width: 760px;">
+            <div class="modal-header">
+                <h2>新建报告</h2>
+                <span class="modal-close" onclick="closeReportCreateModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="rep-create-title">报告标题 <span style="color: red;">*</span></label>
+                    <input type="text" id="rep-create-title" maxlength="300" placeholder="请输入报告标题">
+                </div>
+                <div class="form-group">
+                    <label for="rep-create-vuln">关联漏洞（可选）</label>
+                    <select id="rep-create-vuln">
+                        <option value="">不关联漏洞</option>
+                    </select>
+                    <small class="form-hint">关联漏洞后，报告会自动归入该漏洞所在项目目录，并可在 eduSRC 一键提交中直接载入。</small>
+                </div>
+                <div class="form-group">
+                    <label for="rep-create-content">报告内容（Markdown）</label>
+                    <textarea id="rep-create-content" rows="14" class="rep-code" placeholder="支持 Markdown 格式，可稍后在编辑器内继续完善…"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer rep-modal-footer">
+                <span class="rep-footer-spacer"></span>
+                <button type="button" class="btn-secondary" onclick="closeReportCreateModal()">取消</button>
+                <button type="button" class="btn-primary" id="rep-create-submit-btn" data-require-permission="report:write" onclick="submitReportCreate()">创建报告</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 报告管理：报告编辑与预览 -->
+    <div id="report-editor-modal" class="modal rep-modal rep-modal-wide">
+        <div class="modal-content" style="max-width: 1180px;">
+            <div class="modal-header">
+                <h2 id="report-editor-heading">报告编辑</h2>
+                <span class="modal-close" onclick="closeReportEditor()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="report-editor-meta" class="rep-editor-meta"></div>
+                <div id="report-editor-progress" class="rep-progress-box" hidden>
+                    <div class="rep-progress-head">
+                        <span id="report-editor-progress-title">生成进度</span>
+                        <button type="button" id="report-editor-cancel-btn" class="btn-secondary" style="padding:4px 10px; font-size:0.76rem;" data-require-permission="report:write" onclick="cancelReportGeneration()">取消生成</button>
+                    </div>
+                    <div id="report-editor-progress-log" class="rep-progress-log"></div>
+                </div>
+                <div class="form-group">
+                    <label for="report-editor-title-input">报告标题</label>
+                    <input type="text" id="report-editor-title-input" maxlength="300" placeholder="报告标题">
+                </div>
+                <div class="rep-editor-tabs" role="tablist" aria-label="报告编辑模式">
+                    <button type="button" class="rep-tab-btn is-active" data-rep-tab="edit" onclick="switchReportEditorTab('edit')">编辑</button>
+                    <button type="button" class="rep-tab-btn" data-rep-tab="preview" onclick="switchReportEditorTab('preview')">预览</button>
+                    <button type="button" class="rep-tab-btn" data-rep-tab="split" onclick="switchReportEditorTab('split')">分栏</button>
+                    <span class="rep-editor-hint">Markdown 实时预览（HTML 已安全净化）</span>
+                </div>
+                <div id="report-editor-panes" class="rep-editor-panes mode-edit">
+                    <div class="rep-pane-edit">
+                        <textarea id="report-editor-content" spellcheck="false" placeholder="在此编写 Markdown 报告…"></textarea>
+                    </div>
+                    <div class="rep-pane-preview">
+                        <div id="report-editor-preview"></div>
+                    </div>
+                </div>
+                <div class="rep-attachments">
+                    <div class="rep-attachments-head">
+                        <h4>附件</h4>
+                        <span class="form-hint" id="report-attachment-hint">支持 .txt / .py，单个不超过 5MB；eduSRC 提交时会自动上传所选附件</span>
+                        <input type="file" id="report-attachment-input" accept=".txt,.py" hidden onchange="uploadReportAttachmentFromEditor(this)">
+                        <button type="button" class="btn-secondary" data-require-permission="report:write" onclick="document.getElementById('report-attachment-input').click()">上传附件</button>
+                    </div>
+                    <div id="report-attachments-list" class="rep-attachment-list"></div>
+                </div>
+            </div>
+            <div class="modal-footer rep-modal-footer">
+                <button type="button" class="btn-secondary btn-delete" data-require-permission="report:delete" onclick="deleteReportFromEditor()">删除报告</button>
+                <button type="button" class="btn-secondary" onclick="downloadCurrentReport()">下载 Markdown</button>
+                <span class="rep-footer-spacer"></span>
+                <button type="button" class="btn-secondary" data-require-permission="report:submit" onclick="openEdusrcWorkbenchFromEditor()">eduSRC 一键提交</button>
+                <button type="button" class="btn-secondary" onclick="closeReportEditor()">关闭</button>
+                <button type="button" class="btn-primary" id="report-editor-save-btn" data-require-permission="report:write" onclick="saveReportEditor()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- eduSRC：提交截图查看 -->
+    <div id="report-screenshot-modal" class="modal rep-screenshot-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="report-screenshot-title">提交截图</h2>
+                <span class="modal-close" onclick="closeReportScreenshotModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="rep-screenshot-body"><img id="report-screenshot-img" alt="提交截图"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeReportScreenshotModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- eduSRC：一键提交工作台 -->
+    <div id="edusrc-workbench-modal" class="modal rep-modal rep-modal-xwide">
+        <div class="modal-content" style="max-width: 1460px;">
+            <div class="modal-header">
+                <h2>eduSRC 一键提交工作台</h2>
+                <span class="modal-close" onclick="closeEdusrcWorkbench()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="edusrc-workbench-body">
+                    <div class="edusrc-col edusrc-col-left">
+                        <div class="edusrc-panel">
+                            <h4>1. eduSRC 账号与登录</h4>
+                            <div class="edusrc-account-row">
+                                <div>
+                                    <label for="edusrc-username">eduSRC 账号（邮箱）</label>
+                                    <input type="text" id="edusrc-username" autocomplete="username" placeholder="name@example.com">
+                                </div>
+                                <div>
+                                    <label for="edusrc-password">密码（留空则沿用已保存密码）</label>
+                                    <input type="password" id="edusrc-password" autocomplete="current-password" placeholder="不修改密码请留空">
+                                </div>
+                                <button type="button" class="btn-secondary" data-require-permission="report:submit" onclick="edusrcSaveAccount()">保存账号</button>
+                            </div>
+                            <div class="edusrc-account-actions">
+                                <button type="button" class="btn-primary" data-require-permission="report:submit" id="edusrc-login-btn" onclick="edusrcLogin()">自动登录（绕过滑块）</button>
+                                <button type="button" class="btn-secondary" data-require-permission="report:submit" id="edusrc-stop-btn" onclick="edusrcStopAction()">停止当前任务</button>
+                                <button type="button" class="btn-secondary" data-require-permission="report:submit" onclick="edusrcClearSession()">清除已保存会话</button>
+                            </div>
+                            <div id="edusrc-account-status" class="edusrc-account-status"></div>
+                        </div>
+
+                        <div class="edusrc-browser-stage" id="edusrc-browser-stage">
+                            <img id="edusrc-browser-frame" alt="eduSRC 浏览器实时画面" tabindex="0" hidden>
+                            <div id="edusrc-browser-placeholder" class="edusrc-browser-placeholder">点击「自动登录」后将在此显示 eduSRC 页面实时画面。<br>也可以直接在画面上点击、滚动、输入文字来接管浏览器操作。</div>
+                            <div class="edusrc-browser-overlay-hint" id="edusrc-browser-hint" hidden>实时画面：点击 / 滚动 / 输入可操作浏览器</div>
+                        </div>
+                        <div class="edusrc-browser-controls">
+                            <input type="text" id="edusrc-text-input" placeholder="向浏览器焦点处输入文字…" onkeydown="if(event.key==='Enter'){event.preventDefault();edusrcSendText();}">
+                            <button type="button" class="btn-secondary" data-require-permission="report:submit" onclick="edusrcSendText()">输入文字</button>
+                        </div>
+                        <div class="edusrc-log" id="edusrc-log" aria-live="polite"></div>
+                    </div>
+
+                    <div class="edusrc-col edusrc-col-right">
+                        <div class="edusrc-panel">
+                            <h4>2. 选择报告并载入预填</h4>
+                            <div class="edusrc-field">
+                                <label for="edusrc-report-select">关联报告</label>
+                                <select id="edusrc-report-select" onchange="edusrcOnReportSelectChange()"></select>
+                            </div>
+                            <div class="edusrc-account-actions" style="margin-top:0;">
+                                <button type="button" class="btn-secondary" data-require-permission="report:submit" onclick="edusrcLoadPrefill()">载入报告预填</button>
+                                <button type="button" class="btn-secondary" onclick="edusrcRefreshSubmissions()">刷新提交记录</button>
+                            </div>
+                            <div class="edusrc-prefill-notes" id="edusrc-prefill-notes"></div>
+                            <div class="edusrc-images-list" id="edusrc-images-list"></div>
+                        </div>
+
+                        <div class="edusrc-panel">
+                            <h4>3. 报告表单</h4>
+                            <div class="edusrc-field">
+                                <label for="edusrc-title">标题（≤256 字符）</label>
+                                <input type="text" id="edusrc-title" maxlength="256" placeholder="漏洞标题">
+                            </div>
+                            <div class="edusrc-field-row-3">
+                                <div class="edusrc-field">
+                                    <label for="edusrc-category">漏洞分类</label>
+                                    <select id="edusrc-category"></select>
+                                </div>
+                                <div class="edusrc-field">
+                                    <label for="edusrc-level">危害等级</label>
+                                    <select id="edusrc-level"></select>
+                                </div>
+                                <div class="edusrc-field">
+                                    <label for="edusrc-network">网络类型</label>
+                                    <select id="edusrc-network"></select>
+                                </div>
+                            </div>
+                            <div class="edusrc-field-row">
+                                <div class="edusrc-field edusrc-lookup-wrap">
+                                    <label for="edusrc-firm">所属单位 / 厂商（必填，搜索后选择）</label>
+                                    <input type="hidden" id="edusrc-firm-id">
+                                    <input type="text" id="edusrc-firm" placeholder="输入单位关键词搜索，如：上海交通大学" autocomplete="off">
+                                    <div id="edusrc-firm-results" class="edusrc-lookup-results"></div>
+                                </div>
+                                <div class="edusrc-field edusrc-lookup-wrap">
+                                    <label for="edusrc-company">厂商 / 公司（可选）</label>
+                                    <input type="hidden" id="edusrc-company-id">
+                                    <input type="text" id="edusrc-company" placeholder="输入厂商关键词搜索，如：其他厂商" autocomplete="off">
+                                    <div id="edusrc-company-results" class="edusrc-lookup-results"></div>
+                                </div>
+                            </div>
+                            <div class="edusrc-field">
+                                <label for="edusrc-url-text">漏洞 URL（每行一个）</label>
+                                <textarea id="edusrc-url-text" rows="2" placeholder="https://example.edu.cn/vuln?id=1"></textarea>
+                            </div>
+                            <div class="edusrc-field">
+                                <label for="edusrc-content">报告正文（Markdown；提交时写入 eduSRC 编辑器）</label>
+                                <textarea id="edusrc-content" rows="7" class="rep-code" placeholder="由关联报告自动填充，可在此微调…"></textarea>
+                            </div>
+                            <label class="edusrc-check-row"><input type="checkbox" id="edusrc-credentials" onchange="edusrcOnCredentialsToggle()"> 受影响系统需要账号密码才能访问（漏洞复现账号）</label>
+                            <div class="edusrc-field-row" id="edusrc-cred-fields" hidden>
+                                <div class="edusrc-field">
+                                    <label for="edusrc-cred-username">账号（≤64）</label>
+                                    <input type="text" id="edusrc-cred-username" maxlength="64">
+                                </div>
+                                <div class="edusrc-field">
+                                    <label for="edusrc-cred-password">密码（≤64）</label>
+                                    <input type="text" id="edusrc-cred-password" maxlength="64">
+                                </div>
+                            </div>
+                            <div class="edusrc-field">
+                                <label for="edusrc-attachment">附件（.txt / .py，来自关联报告附件）</label>
+                                <select id="edusrc-attachment"></select>
+                            </div>
+                            <label class="edusrc-check-row"><input type="checkbox" id="edusrc-skip-attach"> 不上传附件</label>
+                            <label class="edusrc-check-row"><input type="checkbox" id="edusrc-skip-images"> 不上传报告中的图片（默认自动上传到 eduSRC OSS 并替换正文中的图片引用）</label>
+                        </div>
+
+                        <div class="edusrc-panel edusrc-actions-panel">
+                            <h4>4. 执行</h4>
+                            <div class="edusrc-account-actions" style="margin-top:0;">
+                                <button type="button" class="btn-primary" data-require-permission="report:submit" id="edusrc-preview-btn" onclick="edusrcRunPreview()">演练预览（不提交）</button>
+                                <button type="button" class="btn-secondary" data-require-permission="report:submit" id="edusrc-submit-btn" onclick="edusrcRunSubmit()">真实提交</button>
+                            </div>
+                            <label class="edusrc-confirm-row"><input type="checkbox" id="edusrc-confirm-submit"> 我已核对无误，允许真实提交到 eduSRC（请先用「演练预览」核对表单）</label>
+                            <div class="form-hint">演练预览会打开 /add/ 页面、自动上传图片与附件、填写全部表单项并尝试滑块，但会拦截发往 eduSRC 的所有 POST 请求，不会真正提交。</div>
+                        </div>
+
+                        <div class="edusrc-panel">
+                            <h4>5. 提交记录</h4>
+                            <div id="edusrc-submissions-list" class="edusrc-submissions-list"><div class="form-hint">暂无记录</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer rep-modal-footer">
+                <span class="form-hint" style="margin:0;">提示：工作台会保持 eduSRC 登录 Cookie；关闭窗口不会停止正在执行的任务，可重新打开查看。</span>
+                <span class="rep-footer-spacer"></span>
+                <button type="button" class="btn-secondary" onclick="closeEdusrcWorkbench()">关闭</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 知识项编辑模态框 -->
     <!-- Skill模态框 -->
     <div id="skill-modal" class="modal">
@@ -7154,6 +7519,7 @@
     <script src="/static/js/webshell.js?v=20261011-token-usage"></script>
     <script src="/static/js/chat-files.js?v=20261027-pagination-custom-select"></script>
     <script src="/static/js/tasks.js?v=20261115-ui-drawers"></script>
+    <script src="/static/js/reports.js?v=20261220-reports-1"></script>
     <script src="/static/js/workflow-package-client.js"></script>
     <script src="/static/js/workflows.js"></script>
     <script src="/static/js/update.js?v={{.Version}}-activation"></script>

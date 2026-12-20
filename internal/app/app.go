@@ -22,6 +22,7 @@ import (
 	"cyberstrike-ai/internal/c2"
 	"cyberstrike-ai/internal/config"
 	"cyberstrike-ai/internal/database"
+	"cyberstrike-ai/internal/edusrc"
 	"cyberstrike-ai/internal/handler"
 	"cyberstrike-ai/internal/hitl"
 	"cyberstrike-ai/internal/ipallowlist"
@@ -63,6 +64,7 @@ type App struct {
 	knowledgeIndexer   *knowledge.Indexer        // 知识库索引器（用于动态初始化）
 	knowledgeHandler   *handler.KnowledgeHandler // 知识库处理器（用于动态初始化）
 	agentHandler       *handler.AgentHandler     // Agent处理器（用于更新知识库管理器）
+	edusrcMgr          *edusrc.Manager           // eduSRC 自动化浏览器管理器
 	robotHandler       *handler.RobotHandler     // 机器人处理器（钉钉/飞书/企业微信等）
 	robotMu            sync.Mutex                // 保护机器人长连接的 cancel
 	dingCancel         context.CancelFunc        // 钉钉 Stream 取消函数，用于配置变更时重启
@@ -475,6 +477,18 @@ func New(cfg *config.Config, log *logger.Logger, configPath, updateActivation st
 	workflowHandler.SetAudit(auditSvc)
 	workflowHandler.SetRuntime(agent, cfg)
 	vulnerabilityHandler.SetAudit(auditSvc)
+	reportHandler := handler.NewReportHandler(db, agentHandler, cfg, log.Logger)
+	reportHandler.SetAudit(auditSvc)
+	edusrcDataDir := filepath.Join(filepath.Dir(dbPath), "edusrc")
+	var edusrcEnc *edusrc.Encryptor
+	if enc, encErr := edusrc.NewEncryptor(edusrcDataDir); encErr != nil {
+		log.Logger.Warn("初始化 eduSRC 凭据加密器失败", zap.Error(encErr))
+	} else {
+		edusrcEnc = enc
+	}
+	edusrcMgr := edusrc.NewManager(edusrcDataDir, log.Logger)
+	edusrcHandler := handler.NewEdusrcHandler(db, edusrcMgr, edusrcEnc, cfg, log.Logger)
+	edusrcHandler.SetAudit(auditSvc)
 	webshellHandler := handler.NewWebShellHandler(log.Logger, db)
 	webshellHandler.SetAudit(auditSvc)
 	chatUploadsHandler := handler.NewChatUploadsHandler(log.Logger, db)
@@ -541,6 +555,7 @@ func New(cfg *config.Config, log *logger.Logger, configPath, updateActivation st
 		knowledgeIndexer:   knowledgeIndexer,
 		knowledgeHandler:   knowledgeHandler,
 		agentHandler:       agentHandler,
+		edusrcMgr:          edusrcMgr,
 		robotHandler:       robotHandler,
 		c2Manager:          c2Manager,
 		c2Watchdog:         c2Watchdog,
@@ -650,6 +665,8 @@ func New(cfg *config.Config, log *logger.Logger, configPath, updateActivation st
 		attackChainHandler,
 		app, // 传递 App 实例以便动态获取 knowledgeHandler
 		vulnerabilityHandler,
+		reportHandler,
+		edusrcHandler,
 		assetHandler,
 		projectHandler,
 		workflowHandler,
@@ -838,6 +855,9 @@ func (a *App) shutdown() {
 	if a.agentHandler != nil {
 		a.agentHandler.ShutdownTasks()
 	}
+	if a.edusrcMgr != nil {
+		a.edusrcMgr.Shutdown()
+	}
 	if a.alertCancel != nil {
 		a.alertCancel()
 		a.alertCancel = nil
@@ -971,6 +991,8 @@ func setupRoutes(
 	attackChainHandler *handler.AttackChainHandler,
 	app *App, // 传递 App 实例以便动态获取 knowledgeHandler
 	vulnerabilityHandler *handler.VulnerabilityHandler,
+	reportHandler *handler.ReportHandler,
+	edusrcHandler *handler.EdusrcHandler,
 	assetHandler *handler.AssetHandler,
 	projectHandler *handler.ProjectHandler,
 	workflowHandler *handler.WorkflowHandler,
@@ -1381,6 +1403,38 @@ func setupRoutes(
 		protected.POST("/vulnerabilities/:id/retest", vulnerabilityHandler.CreateRetest)
 		protected.PUT("/vulnerabilities/:id", vulnerabilityHandler.UpdateVulnerability)
 		protected.DELETE("/vulnerabilities/:id", vulnerabilityHandler.DeleteVulnerability)
+
+		// 报告管理
+		protected.GET("/reports", reportHandler.ListReports)
+		protected.GET("/reports/stats", reportHandler.GetReportStats)
+		protected.GET("/reports/meta", reportHandler.GetReportMeta)
+		protected.POST("/reports/generate", reportHandler.GenerateReport)
+		protected.POST("/reports", reportHandler.CreateReport)
+		protected.GET("/reports/:id", reportHandler.GetReport)
+		protected.PUT("/reports/:id", reportHandler.UpdateReport)
+		protected.DELETE("/reports/:id", reportHandler.DeleteReport)
+		protected.GET("/reports/:id/download", reportHandler.DownloadReport)
+		protected.POST("/reports/:id/cancel", reportHandler.CancelGenerateReport)
+		protected.GET("/reports/:id/attachments", reportHandler.ListReportAttachments)
+		protected.POST("/reports/:id/attachments", reportHandler.UploadReportAttachment)
+		protected.GET("/reports/:id/attachments/:attachmentId/download", reportHandler.DownloadReportAttachment)
+		protected.DELETE("/reports/:id/attachments/:attachmentId", reportHandler.DeleteReportAttachment)
+
+		// eduSRC 一键提交
+		protected.GET("/edusrc/status", edusrcHandler.Status)
+		protected.GET("/edusrc/meta", edusrcHandler.Meta)
+		protected.PUT("/edusrc/account", edusrcHandler.SaveAccount)
+		protected.POST("/edusrc/login", edusrcHandler.Login)
+		protected.POST("/edusrc/session/clear", edusrcHandler.ClearSession)
+		protected.POST("/edusrc/stop", edusrcHandler.Stop)
+		protected.GET("/edusrc/stream", edusrcHandler.Stream)
+		protected.POST("/edusrc/input", edusrcHandler.Input)
+		protected.GET("/edusrc/lookup", edusrcHandler.Lookup)
+		protected.GET("/edusrc/prefill", edusrcHandler.Prefill)
+		protected.POST("/edusrc/preview", edusrcHandler.Preview)
+		protected.POST("/edusrc/submit", edusrcHandler.Submit)
+		protected.GET("/edusrc/submissions", edusrcHandler.ListSubmissions)
+		protected.GET("/edusrc/submissions/:id/screenshot", edusrcHandler.SubmissionScreenshot)
 
 		// 项目管理与事实黑板
 		protected.GET("/projects/dashboard-summary", projectHandler.GetDashboardSummary)
