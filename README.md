@@ -220,8 +220,8 @@ trap 'echo "安装在第 $LINENO 行失败，请保留上面的报错。" >&2' E
 
 . /etc/os-release
 case "$ID:$VERSION_ID" in
-  ubuntu:22.04|ubuntu:24.04) ;;
-  *) echo '本脚本适用于 Ubuntu 22.04 / 24.04'; exit 1 ;;
+  ubuntu:22.04|ubuntu:24.04|ubuntu:26.04) ;;
+  *) echo '本脚本适用于 Ubuntu 22.04 / 24.04/ 26.04'; exit 1 ;;
 esac
 
 [[ -d /run/systemd/system ]] || {
