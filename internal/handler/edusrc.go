@@ -518,6 +518,53 @@ func workspaceAbsUnderRoot(root, rel string) (string, bool) {
 	return abs, true
 }
 
+// reportStaticRoots 列出 /static 路由对应的磁盘目录（router.Static("/static", "./web/static")）。
+func reportStaticRoots() []string {
+	var roots []string
+	seen := map[string]bool{}
+	add := func(p string) {
+		if p == "" {
+			return
+		}
+		abs, err := filepath.Abs(p)
+		if err != nil || seen[abs] {
+			return
+		}
+		if fi, err := os.Stat(abs); err != nil || !fi.IsDir() {
+			return
+		}
+		seen[abs] = true
+		roots = append(roots, abs)
+	}
+	if wd, err := os.Getwd(); err == nil {
+		add(filepath.Join(wd, "web", "static"))
+	}
+	if exe, err := os.Executable(); err == nil {
+		add(filepath.Join(filepath.Dir(exe), "web", "static"))
+	}
+	return roots
+}
+
+// reportStaticAbs 将已发布报告正文里的 /static/reports/... 引用解析到 web/static/reports/... 的实际文件。
+func reportStaticAbs(ref string) (string, bool) {
+	rel := strings.TrimSpace(strings.ReplaceAll(ref, "\\", "/"))
+	rel = strings.TrimPrefix(rel, "/")
+	if !strings.HasPrefix(rel, "static/reports/") {
+		return "", false
+	}
+	rel = strings.TrimPrefix(rel, "static/")
+	for _, root := range reportStaticRoots() {
+		abs, ok := workspaceAbsUnderRoot(root, rel)
+		if !ok {
+			continue
+		}
+		if fi, err := os.Stat(abs); err == nil && !fi.IsDir() {
+			return abs, true
+		}
+	}
+	return "", false
+}
+
 func readWorkspaceImage(abs string) ([]byte, string, error) {
 	ext := strings.ToLower(filepath.Ext(abs))
 	mime, ok := imageExts[ext]
@@ -538,7 +585,8 @@ func readWorkspaceImage(abs string) ([]byte, string, error) {
 	return data, mime, nil
 }
 
-// collectReportImages 收集报告工作区内的图片，并在报告中没有任何本地图片引用时自动补充 shots/ 下的截图。
+// collectReportImages 收集报告正文引用的图片（工作区相对路径及 /static/reports/... 已发布静态资源），
+// 并在正文没有任何本地图片引用时自动补充 shots/ 下的截图。
 func collectReportImages(cfg *config.Config, report *database.Report, content string) (string, []edusrc.ImageUpload, []string) {
 	if report == nil {
 		return content, nil, nil
@@ -573,7 +621,12 @@ func collectReportImages(cfg *config.Config, report *database.Report, content st
 		clean := cleanLocalImageRef(ref)
 		abs, ok := workspaceAbsUnderRoot(root, clean)
 		if !ok {
-			notes = append(notes, "跳过工作区之外的图片引用: "+truncateRunes(ref, 120))
+			// 报告正文引用的是平台静态资源（/static/reports/<slug>/<file>），
+			// 需从 web/static/reports/... 读取，才能上传后替换回报告正文里的图片地址。
+			abs, ok = reportStaticAbs(clean)
+		}
+		if !ok {
+			notes = append(notes, "跳过工作区与静态目录之外的图片引用: "+truncateRunes(ref, 120))
 			continue
 		}
 		if seen[abs] {
