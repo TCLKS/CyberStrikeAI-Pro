@@ -479,6 +479,8 @@ func New(cfg *config.Config, log *logger.Logger, configPath, updateActivation st
 	vulnerabilityHandler.SetAudit(auditSvc)
 	reportHandler := handler.NewReportHandler(db, agentHandler, cfg, log.Logger)
 	reportHandler.SetAudit(auditSvc)
+	// 启动时修正历史报告中的本地图片引用，保证报告管理里的图片可加载。
+	go reportHandler.ReconcileReportImages()
 	edusrcDataDir := filepath.Join(filepath.Dir(dbPath), "edusrc")
 	var edusrcEnc *edusrc.Encryptor
 	if enc, encErr := edusrc.NewEncryptor(edusrcDataDir); encErr != nil {
