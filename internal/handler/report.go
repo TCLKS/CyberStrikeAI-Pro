@@ -436,6 +436,11 @@ func (h *ReportHandler) CreateReport(c *gin.Context) {
 		MetaJSON:        "{}",
 		CreatedBy:       reportUserID(session),
 	}
+	if err := h.prepareReportImages(report); err != nil {
+		h.logger.Error("发布报告图片失败", zap.String("report_id", report.ID), zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "发布报告图片失败: " + err.Error()})
+		return
+	}
 	if err := h.writeWorkspaceFile(report); err != nil {
 		h.logger.Error("写入报告文件失败", zap.Error(err))
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "保存报告文件失败: " + err.Error()})
@@ -543,6 +548,11 @@ func (h *ReportHandler) UpdateReport(c *gin.Context) {
 	report.Status = status
 	if report.FilePath == "" {
 		report.FilePath = "reports/" + report.ID + ".md"
+	}
+	if err := h.prepareReportImages(report); err != nil {
+		h.logger.Error("发布报告图片失败", zap.String("report_id", report.ID), zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "发布报告图片失败: " + err.Error()})
+		return
 	}
 	if err := h.writeWorkspaceFile(report); err != nil {
 		h.logger.Error("写入报告工作区文件失败", zap.Error(err))
@@ -1073,6 +1083,11 @@ func (h *ReportHandler) runGeneration(ctx context.Context, reportID string, vuln
 	report.Status = "ready"
 	if strings.TrimSpace(report.FilePath) == "" {
 		report.FilePath = "reports/" + reportID + ".md"
+	}
+	if err := h.prepareReportImages(report); err != nil {
+		h.appendProgress(reportID, "发布报告图片失败："+err.Error())
+		h.failReportWithContent(reportID, report.Content, report.Title, "发布报告图片失败："+err.Error())
+		return
 	}
 	if err := h.writeWorkspaceFile(report); err != nil {
 		h.appendProgress(reportID, "写入项目报告目录失败："+err.Error())
