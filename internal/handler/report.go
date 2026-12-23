@@ -32,7 +32,7 @@ const (
 	reportMaxContentBytes = 4 << 20
 	reportMaxTitleRunes   = 300
 	reportMaxAttachment   = 5 << 20
-	reportGenerateTimeout = 25 * time.Minute
+	reportGenerateTimeout = 9999999 * time.Minute
 	reportRoleName        = "漏洞报告编写"
 )
 
